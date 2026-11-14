@@ -1,31 +1,31 @@
 # Contributing
 
-Unbrowse is free, open and forkable. The code lives in `unbrowse-ai/unbrowse-core`; the papers (`papers/`) and the protocol spec (`protocol/`) live in this repository.
+Unbrowse is free, open source and forkable. Core runtime and contract code lives in `unbrowse-ai/unbrowse-core`; protocol design lives in `unbrowse-ai/unbrowse-graph`; and the papers (`papers/`), normative spec (`protocol/`) and documentation (`docs/`) live in this repository.
 
-## The one rule that shapes the code
+## One engineering rule above all
 
-**Fixes are general, never hard-coded.** A site that breaks is a case of a class — fix the class.
+**Fixes must be general properties, never per-site hacks.** When a website breaks capture or replay, treat it as an instance of a general class and fix the class:
 
-* No site, vendor or host names in the engine, the learner or the transport. No `if host == "…"`, no list of ad or analytics hosts, no path only one site uses.
-* State the rule as a **property of the walk**: "a call that sends the walked page's own address is reporting the page, not answering it" — not "this host is noise."
-* Site names belong in **tests, as fixtures**, named for the property they check, not the site.
-* Before finishing, check a fix against a **different** site. If it only works because of one site's names, it isn't the fix yet.
+* Never hardcode domain, vendor or CDN names inside the browser engine, learner or replay transport (zero `if host == "…"` branches or static ad-host blocklists).
+* Express every filter as a **structural property of the trace**: for example, "a request carrying the walked page's own URL in a beacon parameter is telemetry rather than data answering the user's goal".
+* Specific website URLs belong exclusively in **test fixtures**, named after the structural property under test.
+* Validate every fix against at least one **unrelated website** exhibiting the same pattern before merging.
 
-## The shape to keep
+## Architectural boundaries to preserve
 
-* **The node links the engine; it never drives a daemon over a socket.** That boundary was a bug family. Keep learning in-process.
-* **Everything a site-specific hack would fix is really a missing property.** Find the property and test it.
+* **Keep capture in-process:** `unbrowse-node` links `agent-browser-core` directly as a Rust library and never drives a background browser daemon over a socket for route learning.
+* **Find the missing invariant:** Whenever a site-specific workaround looks tempting, identify the underlying HTTP, DOM or script provenance invariant instead.
 
-## Working on the code
+## Code workflow (`unbrowse-core`)
 
-* Changes go through **pull requests**, never straight to `main`.
-* CI builds and tests the node, the engine, the window and the SDKs on macOS, Linux and Windows. Keep it green.
-* Commit messages carry a `Release:` trailer (`none` / `patch` / `minor` / `major`) so the release picks the next version.
+* All changes land through **pull requests**, never direct pushes to `main`.
+* CI verifies the node, browser engine, native window and SDKs across macOS, Linux and Windows.
+* Commits include a `Release:` trailer (`none` / `patch` / `minor` / `major`) driving automated version cuts.
 
-## Working on the papers
+## Specification and papers workflow (`unbrowse-papers`)
 
-The papers repository has its own flow: each task lives on one `<type>/<task>-<date>` branch cut from `staging`, opens one pull request into `staging`, and `staging` moves to `main` only when the Lean **proofs** check passes (no `sorry`/`admit` in `formal/`). Don't commit to `staging` or `main` directly, and don't force-push.
+Design changes land in `unbrowse-graph` first, then propagate in the same pass to `protocol/` and `papers/` on a dedicated `<type>/<task>-<date>` branch cut from `staging`. Pull requests target `staging`, which promotes automatically to `main` once CI's Lean 4 `proofs` suite passes with zero `sorry`.
 
-## Writing docs in Unbrowse's voice
+## Writing style
 
-Plain, concrete, honest. Say what a thing does and read it from its own behaviour. No hype, no return promises, no "this secures the network" where it doesn't. Where the plan and the present differ, say which is which. The brand guide in the papers repo is the reference.
+Write with clear intention and causal "why": explain the concrete problem before introducing any rule or formula, state trade-offs candidly, distinguish live software from proposed protocol design, use zero em dashes, and never promise token prices or returns (`brand/brand-guide.md`).

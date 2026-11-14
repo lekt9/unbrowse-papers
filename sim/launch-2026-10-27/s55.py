@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Spec §55.3 (28 Oct 2026): the earmark releases 1 for 1 only against reviewed reserve bounty rewards; on
 buyer-funded parts it pays the match first, within m. Compares S51 (every bounty UNB counts) with S55 on the

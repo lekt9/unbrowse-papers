@@ -1,5 +1,7 @@
 # Reusing Pomerado: what to port, what to leave, and why
 
+*Records the design as of 27 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 27 October 2026 · Lewis Tham · Planning note, not a spec change
 
 Pomerado's core is MIT at HEAD `848fcda` (package 0.4.0). Versions 0.1.2 and earlier were AGPL-3.0-only, so port from HEAD only. This note records what its repository actually contains against our design, and the order in which to port it.

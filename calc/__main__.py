@@ -3,25 +3,28 @@ import argparse
 import json
 import pathlib
 import sys
+import unittest
 
-if __package__ in (None, ""):          # allow `python -I calc` from the repo root
+if __name__ == "__main__" and not __package__:    # `python3 -I calc` from the repo root: rerun as the calc package
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-    __package__ = "calc"
+    from calc.__main__ import main
+    sys.exit(main())
 
-from .params import load, parse_set          # noqa: E402
-from .registry import load_all               # noqa: E402
-from . import report                         # noqa: E402
+from . import inputs, report, undecided
+from .headline import headline
+from .params import ParamError, load, parse_set
+from .questions import load_all
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -I -m calc", description="Unbrowse / UNB economy calculator")
+def parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="python3 -I calc", description="Unbrowse / UNB economy calculator")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("ask", help="answer one registered question with Draft 51 defaults")
+    a = sub.add_parser("ask", help="answer one registered question with the defaults in params.toml")
     a.add_argument("id")
     r = sub.add_parser("run", help="answer one question with parameters changed")
     r.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     r.add_argument("id")
-    al = sub.add_parser("all", help="re-run every question and write calc/REPORT.md")
+    al = sub.add_parser("all", help="re-run every question and write calc/REPORT.md and calc/INPUTS.md")
     al.add_argument("--fast", action="store_true", help="skip slow questions (E0, ~70 s)")
     al.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     al.add_argument("--no-sweep", action="store_true", help="skip the UNDECIDED pass (~2 min)")
@@ -34,53 +37,74 @@ def main(argv=None):
     sub.add_parser("params", help="list every parameter with its value and source")
     h = sub.add_parser("headline", help="print the numbers index.html shows, as JSON")
     h.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
-    args = ap.parse_args(argv)
+    return ap
 
+
+def check() -> int:
+    """Run calc/tests with unittest; 0 and CALC_CHECK_PASSED on success."""
+    here = pathlib.Path(__file__).resolve().parent / "tests"
+    sys.path.insert(0, str(here))
+    res = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover(str(here), top_level_dir=str(here)))
+    if not res.wasSuccessful():
+        return 1
+    print(f"CALC_CHECK_PASSED ({res.testsRun} tests, {len(res.skipped)} skipped)")
+    return 0
+
+
+def run_all(P, fast: bool, sweep: bool) -> str:
+    """`calc all`: answer every question, run the UNDECIDED pass, write REPORT.md and INPUTS.md; returns the summary."""
+    R, res = report.run_all(P, fast)
+    und = undecided.run(P) if sweep else {}
+    ipath = inputs.write(P, und or None)
+    path = report.write_report(P, R, res, und, fast)
+    bad = sum(1 for x in res.values() if x.verdict.startswith("breaks"))
+    good = sum(1 for x in res.values() if x.verdict == "holds")
+    return (f"{len(res)} questions re-run; at defaults {bad} break, {good} hold, the rest depend. Report: {path}; "
+            f"inputs: {ipath}")
+
+
+def dispatch(args) -> int:
     if args.cmd == "check":
-        import unittest
-        here = pathlib.Path(__file__).resolve().parent / "tests"
-        sys.path.insert(0, str(here))
-        res = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover(str(here), top_level_dir=str(here)))
-        if res.wasSuccessful():
-            print(f"CALC_CHECK_PASSED ({res.testsRun} tests, {len(res.skipped)} skipped)")
-            return
-        sys.exit(1)
+        return check()
     P = load()
-    R = load_all()
+    if getattr(args, "set", None):
+        P = parse_set(P, args.set)
     if args.cmd in ("ask", "run"):
-        if args.cmd == "run":
-            P = parse_set(P, args.set)
+        R = load_all()
         q = R.get(args.id.upper()) or R.get(args.id)
         if q is None:
-            sys.exit(f"unknown question {args.id!r}; try: python3 -I calc list")
+            print(f"unknown question {args.id!r}; try: python3 -I calc list", file=sys.stderr)
+            return 1
         print(report.block(q, q.fn(P), P))
     elif args.cmd == "all":
-        P = parse_set(P, args.set)
-        path, R, res = report.write_report(P, fast=args.fast, sweep=not args.no_sweep)
-        bad = sum(1 for x in res.values() if x.verdict.startswith("breaks"))
-        print(f"{len(res)} questions re-run; at defaults {bad} break, "
-              f"{sum(1 for x in res.values() if x.verdict == 'holds')} hold, the rest depend. Report: {path}; inputs: "
-              f"{path.with_name('INPUTS.md')}")
+        print(run_all(P, args.fast, not args.no_sweep))
     elif args.cmd == "inputs":
-        from . import inputs
         print(inputs.write(P))
     elif args.cmd == "undecided":
-        from . import undecided
-        P = parse_set(P, args.set)
         info = undecided.run(P, qids=[i.upper() for i in args.ids] or None)
         for qid, d in info.items():
             key, how = undecided.first_settler(d, P)
             print(f"{qid:4} {d['status']:12} {undecided.explain(d, P)}" + (f" | settle first: {how} {key}" if key else ""))
     elif args.cmd == "list":
-        for qid, q in R.items():
+        for qid, q in load_all().items():
             print(f"{qid:5} {q.group:8} {q.title}")
     elif args.cmd == "params":
         for k in P:
             print(f"{k} = {P[k]!r}  # {P.src[k]}")
     elif args.cmd == "headline":
-        from .headline import headline
-        print(json.dumps(headline(parse_set(P, args.set)), indent=1, default=str))
+        print(json.dumps(headline(P), indent=1, default=str))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point; returns the exit status. Parameter errors print one line, not a traceback."""
+    args = parser().parse_args(argv)
+    try:
+        return dispatch(args)
+    except ParamError as e:
+        print(f"calc: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

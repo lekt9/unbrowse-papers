@@ -2,16 +2,16 @@
 
     ~/.local/bin/python3.12 -I sim/contest-2026-10-28/run.py
 """
-import json
 import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 9)
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 SCENARIOS = {
     "base": Params(),
@@ -71,10 +71,7 @@ def main():
                 cells.append(f"{r['pnl_mean']:+,.0f} ({r['ret']:+.1%}; {r['contests_mean']:.0f} contests)")
             lines.append(f"| {sk} | " + " | ".join(cells) + " |")
         lines.append("")
-    with open(os.path.join(HERE, "tables.md"), "w") as f:
-        f.write("\n".join(lines))
-    with open(os.path.join(HERE, "results.json"), "w") as f:
-        json.dump(res, f, indent=1)
+    simkit.write_outputs(HERE, "tables.md", "\n".join(lines), "results.json", res)
     print("\n".join(lines))
 
 

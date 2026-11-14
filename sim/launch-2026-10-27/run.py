@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Runner: every scenario over seeds, in parallel; writes results.json and tables.md.
 
@@ -720,7 +722,7 @@ def main():
         for r in ex.map(task, jobs, chunksize=1):
             res[r["name"]] = r
     secs = time.time() - t0
-    params = {k: {**d, "v": d["v"]} for k, d in sim.PARAMS.items()}
+    params = {k: {**d, "v": d["v"]} for k, d in sim.params_table().items()}
     shock_fx = {}
     for n in res:
         if n.endswith("|none") and n.replace("|none", "|crash6") in res:

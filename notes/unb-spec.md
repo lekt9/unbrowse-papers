@@ -1,5 +1,7 @@
 # UNB economy and route upkeep: canonical spec v4 (2026-10-16, supersedes v3)
 
+**Frozen on 8 November 2026.** This is the log of decisions up to that day. New decisions are decision nodes in `unbrowse-ai/unbrowse-graph`, which is the source of truth for the design; don't add sections here.
+
 Owner, 2026-10-16:
 > "All this is solved simply by natural selection of an append only log where agents just keep indexing routes of different permutations and descriptions and the best one wins the favour of other agents by semantic search and various ranking. No need for explicit repair or indexing capabilities … the route can break but it will fall back to another agent's alternative one."
 
@@ -3840,7 +3842,7 @@ unbrowse-core #119 listed nine places where the docs promise what core doesn't y
 
 Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions open. The owner, 1 Nov 2026, on the recommendations given for all eleven: "i approve this".
 
-1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)*
+1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)* *(Reversed by §105: only the wallet's own key signs a listing or counts as evidence of fraud.)*
 2. **The wallet stakes, and a line paid from its deposit is its check,** whichever of its granted keys signed the voucher. A node verifying by use then checks for the wallet that pays. *(contract)*
 3. **Wallet grants keep their expiry** (30 days). The app asks the owner to renew in one step before a grant runs out, and never makes a grant that doesn't expire. *(client)*
 4. **The website's sign-in sends the node's agent grant in the same flow as the sign-in signature.** *(client)*
@@ -4240,3 +4242,91 @@ The owner, 5 November 2026, asked whether the 4% trade tax is the pool fee or on
 4. **Calculator.** `economy.trade_tax_mode` = `pool_fee` (DECIDED; `on_top` and `none` are kept only as comparison rows in V7). `fees.company_flat_fee` = 0: the old questions that add a flat fee on top of the pool fee (P5, Q7) now count the pool fee alone. H2 is history and keeps the 3% it was written with.
 
 **As rules:** R9.28 and R9.28a amended; Annex C.3 and its open list updated; `pool.trade_tax` becomes a launch value whose calc twin is `fees.pool_fee`. The papers' "TBD: whether the trade tax is the pool fee or on top of it" is removed.
+
+## 102. Nodes read the contracts they use; `unbrowse://` links (owner, 2026-11-06; decided; adds R7.30 to R7.33)
+
+The owner, 6 November 2026, asked how we enforce conformity to the on-chain contracts, and whether Unbrowse can have `unbrowse://`: "lets do it".
+
+**Conformity, in three layers.** Nobody can make a peer run a client rule. So:
+
+1. **The contract holds what moves money.** A claim pays its lines' own payees whoever sends it, and a peer that deviates can't move money it doesn't own. *(contract)*
+2. **A peer's word is checked against the chain.** A listing counts once its signature and root check (R2.15), and a body must hash to its content id (R7.19). Listings and vouchers sign under Settlement's domain, so one signed for another deployment fails. *(client)*
+3. **A node reads the code it pays into.** New in this section, and the layer that was missing: the node took its network file's word for which contracts were real. *(client)*
+
+**Reading the contracts (R7.30, R7.31).** The network file names Settlement. From that one address a node walks every contract the deployment is made of, as the chain names them, and refuses the deployment unless each holds the code of the client's own build and they name each other. Comparing code leaves out immutables and compiler metadata, so the node reads the immutables' values too: the right code can sit behind the wrong address. *(client)*
+
+- **Why a peer follows it:** it protects that peer's own deposits, and a peer gains nothing by paying into a contract it can't verify.
+- **Mixed versions:** the rule changes no message and no contract. A client without it keeps comparing the file's hash. A conforming deployment passes both, and a node that refuses runs on without Settlement.
+- **What it can't see:** storage a modified constructor wrote, and the values a deploy chooses (the platform address, the open values). On mainnet UNB is the network's own token, held only to the pool's pair.
+
+**Links (R7.32, R7.33).** `unbrowse://<site>` names a site's routes, and `unbrowse://<site>/<entry>` names one route. The entry comes from the body (R2.18), so a link keeps naming one body. Opening a link shows what it names and does nothing else. *(client)*
+
+- **Why a peer follows it:** any page can fire a link at the machine, so a node that ran or paid on a link would hand its owner's money to any page.
+- **Mixed versions:** a client that doesn't know the scheme doesn't open the link. No peer has to agree to anything, and nothing crosses the network that didn't already.
+
+**Built:** core #238 (reading the contracts) and core #239 (links; Mac registers the scheme, Linux and Windows take a link as an argument).
+
+**As rules:** R7.30 to R7.33 added in `protocol/spec/07-serving.md`. No number changes, and no paper states this, so the papers stay as they are.
+
+## 103. Kept routes are served; only cards ask, and only past a limit (owner, 2026-11-06; decided; amends R1.31, R7.21; adds R1.36, R7.34; the card limit's mechanism is proposed)
+
+The owner, 6 November 2026: "nodes should keep a route and serve by default", and "approval is for cards only", after "its only if it takes more than expected that we ask for approval".
+
+**Keepers serve the listing (R7.21, R7.34).** A node kept a route's body and seeded it (R7.18), but a listing was served only by its contributor or by a node with holding on (§6), which is off by default. The network simulation (core #260) showed the result: with the contributor offline, a node that never fetched the route found nothing, by link or by search, even after a claim and with keepers online. So "you earn while your laptop is asleep" was true only if someone had turned holding on.
+
+A node that fetched and keeps a route now serves its signed listing and announces the site, by default. It serves one only with the body on disk and the listing standing, and stops on a delist. A light node serves none. *(client)*
+
+- **Why a peer follows it:** the serving share pays it for the bodies it serves (R7.6), and it costs a listing already on disk. A seeker checks every listing itself (R2.15), so a keeper can't change one or make one up.
+- **Mixed versions:** a client without this doesn't serve kept listings, and reads them as it reads any other. Nothing changes on the wire or in a contract. Measured: a build without it found a route from newer keepers with the contributor offline.
+- **What it can't do:** a route nobody has fetched still depends on its contributor.
+
+**Only cards ask (R1.31, R1.36).** USDC fees never ask (§70): a fee over the owner's maximum is refused. A card is the one payment the node asks about, and it asks only for what is more than expected. *(client)*
+
+*Proposed, core #265, for the owner's review:* the owner sets a limit on a card and a site, a payment and a day. An agent states what a payment costs, and on a page the amount must be on the page. Within the limit nothing waits, and past it, or with no amount stated, the owner is asked and told why. With no limit set, every payment asks. Setting a limit waits on the owner's yes.
+
+- **What it can't do:** the node can't see what a checkout charges, so a limit goes by the agent's word. A compromised key with a limit set could charge more than it states on that site.
+- **Why a peer follows it:** it is the owner's own card and limit, and no other peer is involved.
+- **Mixed versions:** none: nothing leaves the node.
+
+**Built:** core #263 (keepers) and core #265 (card limits, open).
+
+**As rules:** R1.31 and R7.21 amended, R1.36 and R7.34 added. No number changes.
+
+## 104. A walk carries the site's session the node keeps (owner, 2026-11-07; decided; adds R1.37)
+
+The owner, 7 November 2026, asked whether a node's walk for `unbrowse_do` should use the session the agent signed in with while browsing that site: "Reuse the browse session".
+
+**What was wrong.** A session cookie dies with the browser that got it. An agent that signed in by browsing and closed its tab left the node's browser closed, so the next walk launched a new browser on the site's profile, signed out. The node still held the session in the site's jar, and the routes it called with no browser worked from it. Bank's write check 3 found it: the demo bank's overview, walked signed out, showed its hidden error, and the route learned from it read "An internal error has occurred" on every call. Core #480 stops such a page being kept; this lets the walk see the page as the agent did.
+
+**The rule (R1.37).** The walk's browser starts with the cookies of the site's jar, each set where the site set it, and none of the tokens the site's routes send in headers. A try of a page's own controls still runs in a profile with no account, since its clicks could change what an account holds. With signed-in calls off, a walk starts with nothing. What a walk learns names the session and never carries a value of it (R2.2): a cookie is kept in a route as a name, and its value stays in the jar.
+
+- **Why a peer follows it:** its own agent's walk learns the page the agent asked about, instead of handing it back for browsing.
+- **Mixed versions:** a client without it walks signed out, and hands such a page to hands (core #480). Nothing changes on the wire or in a contract.
+- **What it can't do:** a site that ties its session to one browser (a device check, a bound token) still walks signed out.
+
+**Built:** core #488.
+
+**As rules:** R1.37 added. No number changes.
+
+## 105. Only the wallet's own key signs listings; the free-failure cap counts claimed lines (owner, 2026-11-08; decided; reverses §76.2 item 1; amends R2.14, R4.20, R4.21)
+
+The owner decided two unbrowse-core issues, and both are built and merged there.
+
+**Only the wallet's own key signs listings (core issue #184, core #405).** The owner: "owner key only". Under §76.2 item 1 a key the wallet granted could sign listings for the wallet's identity, and a fraud it signed was the wallet's. So a stolen payment key could sign two listings of one version, forfeit the wallet's whole bond and collect the reporter's share: far more than the cap R1.20 promises. Now only the wallet's own key signs a listing and counts as evidence of fraud. A granted payment or agent key only pays, up to its cap. *(contract)*
+
+- **What it costs:** nodes under one wallet no longer list and earn under its identity through granted keys. Each node lists and earns under its own wallet (R1.13), and paying from the owner's deposit is unchanged.
+- **Why a peer follows it:** the contract refuses a listing or a fraud proof signed by a granted key, and a node's listing check refuses one too.
+- **Mixed versions:** it is a new deployment. On the old one a granted key's listings still verify; on the new one they don't.
+
+**The free-failure cap counts claimed lines (core issue #180, core #509).** R4.21 read the cap from the `lines` and `passedLines` the payer's vouchers carry, which the payer signs and the chain can't check, so a voucher of nothing saying a billion lines bought free failures.
+
+1. `n` is the paid lines claimed: passed lines that paid at least their contributor's fee. It counts only the window's epochs whose claims have closed, all but the voucher's epoch and the one before, so a failed line costs the same whenever it is claimed. An honest payer's free failures lag its paid lines by two epochs, and a fresh payer has only the floor's 5 until then. *(contract)*
+2. `f` is the higher of the signed failed count and the failed lines claimed. *(contract)*
+3. A free failed line is recorded and pays nobody, instead of reverting. So a server can claim a failure the payer's counts left out, and it counts once shown. A free failure pays the server nothing, so it claims one only to show it. *(contract, client)*
+
+- **What it can't do:** a failure whose line the payer never sends to a server can't be claimed, so it can't be shown.
+- **A server's own guard (core #508, issue #181, node only):** a server serves a payer only while its deposit covers what it has signed and owes that server, and claims at once when it doesn't.
+
+**Built:** core #405, #508 and #509.
+
+**As rules:** R2.14, R4.20 and R4.21 amended; R4.25's note follows. No number changes. R1.28 already counts epochs in blocks; Arc testnet's 170,000 blocks an epoch (core #475, issue #199) is a deployment's measurement, not a parameter.

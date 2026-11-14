@@ -413,9 +413,9 @@ theorem line_flow_unstaked_conserves (p : Nat) :
   omega
 
 /-- **The burn is a twentieth of the line at least, staked or not**, and the
-entry is paid now at least 0.55 × 0.7 × 0.5 of the price less rounding. -/
+entry is paid now at least 0.65 × 0.7 × 0.5 of the price less rounding. -/
 theorem line_flow_entry_paid_at_least (p : Nat) :
-    p * 1925 / 10000 ≤ stakePaid (entryPart (Unb.contribShare p)) + 2 := by
+    p * 2275 / 10000 ≤ stakePaid (entryPart (Unb.contribShare p)) + 2 := by
   unfold stakePaid Unb.half entryPart Unb.contribShare; omega
 
 /-! ## Withholding when the swap fails (R6.9; PR #86 item 9)

@@ -54,7 +54,7 @@ def compare(names):
 
 
 # ------------------------------------------------------------ Draft 51 variants
-def e1_d51(seeds=12, v=0.3):
+def selection_draft51(seeds=12, v=0.3):
     """E1 under Draft 51: eps = 0 (no gap) and M8 failure reports, delta 0.5."""
     share, first, resc, hours = [], [], [], []
     for seed in range(seeds):
@@ -88,8 +88,8 @@ def e1_d51(seeds=12, v=0.3):
             "median_hours": st.median(hrs), "worst_hours": hrs[-1]}
 
 
-def e3_d51(rows=((2400, 0, "record"), (2400, 0, "fresh"), (0, 10, "record"), (0, 20, "record"), (0, 40, "record")),
-           v=0.3, seeds=6, days=10, holder_share=0.1):
+def fake_failures_draft51(rows=((2400, 0, "record"), (2400, 0, "fresh"), (0, 10, "record"), (0, 20, "record"),
+                                (0, 40, "record")), v=0.3, seeds=6, days=10, holder_share=0.1):
     """The E3 attack under Draft 51. The attacker owns the 93% entry and files failures
     against the 97% entry: `unver` a day from its own wallets plus one a day from each of
     `k` verified colluders. Wallets with the refund right ('record', built free by self-
@@ -133,7 +133,7 @@ def e3_d51(rows=((2400, 0, "record"), (2400, 0, "fresh"), (0, 10, "record"), (0,
     return out
 
 
-def e4_d51(T=0.25, min_lines=20, honest_mean_ab=(2, 23), holder_share=0.1, seed=400):
+def fail_marking_draft51(T=0.25, min_lines=20, honest_mean_ab=(2, 23), holder_share=0.1, seed=400):
     """E4 under the earned refund right. Honest payers losing the right at 20 and 500
     lines; strategy A (fresh wallets) and B (shade under T) and C (pad with free
     self-paid lines, new in this calculator)."""
@@ -153,7 +153,7 @@ def e4_d51(T=0.25, min_lines=20, honest_mean_ab=(2, 23), holder_share=0.1, seed=
             "B_share_avoided": b, "C_share_of_foreign_fees_avoided": 1 - holder_share}
 
 
-def e7_d51(rows=None, deposit=5.0, apr=0.10, lock_days=2):
+def trial_credit_draft51(rows=None, deposit=5.0, apr=0.10, lock_days=2):
     """E7 farmer with the $5 eligibility deposit: identities must lock $5 each for at
     least the 2-epoch withdrawal delay, so capital = deposit x ids/day x lock_days."""
     rows = rows or [(0, 1.00, 0.0, 0.0), (50, 1.00, 5.00, 0.30), (200, 0.67, 13.25, 1.20), (1000, 0.18, 18.17, 6.00)]

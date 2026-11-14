@@ -5,13 +5,16 @@ H1, H2: pay the holders that served a use from passed lines, 55 / 30 / 5 / 5 / 5
 fees.split default; compare the old split with --set fees.split=60/30/5/5.
 B1: scale a wallet's capacity by min(1, its bond's current dollar value / the bond's current network price), against
 Draft 58 (capacity ignores the bond). Switch it on with --set capacity.bond_scale=whole (or earned)."""
-import math
+import random
 import statistics as st
 
-from ..headline import (SPLITS, map_holders, map_routes, network_path, price_path, route_rebuild, zipf_norm)
-from ..models import (bond_price_path, capacity_path, capacity_ramp, company_revenue, demand_curve, gbm_paths,
-                      self_pay_loss, zipf_cover)
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..headline import map_holders, map_routes, network_path, price_path, route_rebuild, SPLITS, zipf_norm
+from ..models.capacity import bond_price_path, capacity_path, capacity_ramp
+from ..models.fees import company_revenue, self_pay_loss, zipf_cover
+from ..models.paths import demand_curve, gbm_paths, pledge_scenarios
+from ..params import Params
+from ..registry import question, Result
 from .map import MAP_PARAMS
 
 SRC = "Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58"
@@ -84,7 +87,7 @@ H_PARAMS = ["fees.split", "holding.cost_usd_route_month", "holding.demand_low_us
                        "Holder pay is in USDC (spec §41); failed lines are not counted here (N2, E4)."],
           margin=lambda P: _h1_metric(P) - 0.9,
           knobs=[("holding.cost_usd_route_month", 0.0003, 0.3), ("demand.start_usd_month", 20, 2000)], source=SRC)
-def h1(P):
+def holders_paid_keys_held(P: Params) -> Result:
     rows = []
     res = {}
     for name, t, f in _cases(P):
@@ -138,7 +141,6 @@ def h1(P):
 
 def _e6(h, cost):
     """E6's holding economics (archive/sim/market_mc.py e6, seed 600) for one holder share and cost (fee units)."""
-    import random
     rng = random.Random(600)
     R, s, total = 100_000, 1.1, 1_000_000
     z = [1 / (k ** s) for k in range(1, R + 1)]
@@ -185,7 +187,7 @@ H2_FLAT_FEE = 0.03
                        "the network column compares all contributor pay with R(t) x route_decay x rebuild."],
           margin=lambda P: self_pay_loss(P["fees.split"], True, True, True) - 0.05 + 1e-9,
           knobs=[], source=SRC + "; formal/UnbEconomy.lean wash_never_free, wash_bound")
-def h2(P):
+def holder_share_cost(P: Params) -> Result:
     splits = (BASE, PROP, PRICE)
     wash = [(lab,) + tuple(pct(self_pay_loss(sp, a, b, c), 2) for sp in splits) for lab, a, b, c in OWN]
     t1 = table(["self-payer owns", *(f"loss per fake $, {sp}" for sp in splits)], wash)
@@ -287,7 +289,7 @@ def _b1_metric(P):
                        "(14 epochs of claims; forfeited for provable fraud, spec §33.2, §41.1)."],
           margin=lambda P: 1 + 1e-9 - _b1_metric(P),
           knobs=[("shock.crash", -0.95, -0.05)], source=SRC + "; calc Q1, Q4")
-def b1(P):
+def capacity_by_bond_value(P: Params) -> Result:
     ramp = capacity_ramp(90, P["capacity.base_usd_day"], P["capacity.clean_share"], int(P["capacity.vest_epochs"]))
     levels = (("fresh, $2/day", 0), ("day 30", 30), ("day 60", 60), ("day 90", 90))
     kw = dict(bond_usd=P["capacity.bond_usd"], base=P["capacity.base_usd_day"], contrib=SPLITS[P["fees.split"]][0],
@@ -337,8 +339,7 @@ def b1(P):
             wrows.append((lab, usd(c0) + "/day", rule, f"{x['lost_usd'] / c0:,.1f}", x["days_below"], usd(x["withheld_usd"])))
     t3 = table(["honest wallet ($10 bond)", "capacity", "rule", f"capacity-days lost in {days} days after +"
                 f"{num(P['capacity.wave_joins'])} joins on day 0", "days below 99%", "pay withheld into the bond"], wrows)
-    from .chat import _q4
-    q4 = _q4(P)
+    q4 = pledge_scenarios(P)
     sz = [(mode, pct(q4[("crash", mode, "usd_quoted")]["min_ratio"]), q4[("crash", mode, "usd_quoted")]["short_days"],
            f"{q4[('crash', mode, 'usd_quoted')]['locked_x']:.1f}x") for mode in ("usd_anchored", "unb_proportional")]
     t4 = table(["Q4 bond rule (fees in dollars, crash -80%)", "lowest bond / one month's gain", "days short (half withheld)",

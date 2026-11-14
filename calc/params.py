@@ -1,8 +1,27 @@
-"""Load calc/params.toml into a flat dict of values and a dict of sources."""
+"""Load calc/params.toml into a flat dict of values and a dict of sources.
+
+Library code raises ParamError for an unknown parameter or a value that cannot be read; only calc/__main__.py turns
+it into an exit status."""
 import pathlib
 import tomllib
 
-PATH = pathlib.Path(__file__).with_name("params.toml")
+CALC_DIR = pathlib.Path(__file__).resolve().parent     # calc/, where params.toml, REPORT.md and INPUTS.md live
+PATH = CALC_DIR / "params.toml"
+
+
+def write_atomic(path: pathlib.Path, text: str) -> pathlib.Path:
+    """Write text to path through a temporary file and a rename, so a killed run never leaves half a report."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+    return path
+
+
+class ParamError(KeyError):
+    """An unknown parameter key, or a --set value that does not parse. A KeyError, so `except KeyError` still works."""
+
+    def __str__(self):
+        return str(self.args[0]) if self.args else "parameter error"
 
 
 class Params(dict):
@@ -13,26 +32,24 @@ class Params(dict):
         self.src = sources
         self.meta = meta or {}          # key -> {cls, lo, hi, alts, settle, was}
 
-    def but(self, **kw):
-        """Copy with overrides; keys use '__' for '.', e.g. but(fees__fee_usd=0.001)."""
-        p = Params(dict(self), self.src, self.meta)
-        for k, v in kw.items():
-            key = k.replace("__", ".")
-            if key not in p:
-                raise KeyError(key)
-            p[key] = v
-        return p
-
-    def with_(self, d):
+    def with_(self, d: dict) -> "Params":
+        """Copy with the dotted keys of `d` overridden, e.g. with_({"fees.fee_usd": 0.001}). Unknown keys raise
+        ParamError, so a typo never adds a parameter nobody reads."""
         p = Params(dict(self), self.src, self.meta)
         for k, v in d.items():
             if k not in p:
-                raise KeyError(k)
+                raise ParamError(f"unknown parameter {k!r}; see calc/params.toml")
             p[k] = v
         return p
 
+    def but(self, **kw) -> "Params":
+        """with_() for keyword arguments, which cannot hold dots: '__' stands for '.', e.g. but(fees__fee_usd=0.001)."""
+        return self.with_({k.replace("__", "."): v for k, v in kw.items()})
 
-def load(path=PATH):
+
+def load(path: str | pathlib.Path = PATH) -> Params:
+    """Read a params.toml: every [section] key has a value `v`, a source `src`, and optionally cls, lo, hi, alts,
+    settle and was."""
     raw = tomllib.loads(pathlib.Path(path).read_text())
     vals, srcs, meta = {}, {}, {}
     for sec, table in raw.items():
@@ -47,7 +64,7 @@ def load(path=PATH):
 CLASSES = ("MEASURED", "DOCUMENTED", "DECIDED", "UNMEASURED", "MODEL")
 
 
-def sweepable(P):
+def sweepable(P: Params) -> dict[str, list]:
     """Inputs the UNDECIDED pass sweeps: every UNMEASURED input, and MEASURED inputs with a spread (lo / hi).
     Returns {key: [points]} with the default first."""
     out = {}
@@ -61,23 +78,29 @@ def sweepable(P):
     return out
 
 
-def parse_set(p, items):
-    """Apply CLI --set key=value strings, casting to the default's type."""
+def _cast(default, v: str):
+    """A --set value read as the default's type: bool, int (kept a float if it has a fraction), float or str."""
+    if isinstance(default, bool):
+        return v.strip().lower() in ("1", "true", "yes")
+    if isinstance(default, int):
+        f = float(v.replace("_", ""))
+        return int(f) if f == int(f) else f
+    if isinstance(default, float):
+        return float(v.replace("_", ""))
+    return v
+
+
+def parse_set(p: Params, items: list[str] | None) -> Params:
+    """Apply CLI --set key=value strings, casting to the default's type. Raises ParamError on an unknown key or a
+    value that does not parse as the default's type."""
     out = {}
     for it in items or []:
         k, _, v = it.partition("=")
         k = k.strip()
         if k not in p:
-            raise SystemExit(f"unknown parameter {k!r}; see calc/params.toml")
-        d = p[k]
-        if isinstance(d, bool):
-            val = v.strip().lower() in ("1", "true", "yes")
-        elif isinstance(d, int) and not isinstance(d, bool):
-            f = float(v.replace("_", ""))
-            val = int(f) if f == int(f) else f
-        elif isinstance(d, float):
-            val = float(v.replace("_", ""))
-        else:
-            val = v
-        out[k] = val
+            raise ParamError(f"unknown parameter {k!r}; see calc/params.toml")
+        try:
+            out[k] = _cast(p[k], v)
+        except ValueError:
+            raise ParamError(f"--set {k}={v}: expected a {type(p[k]).__name__}") from None
     return p.with_(out)

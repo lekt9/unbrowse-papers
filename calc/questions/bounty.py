@@ -2,8 +2,10 @@
 match of S4: a bounty is a stake in UNB, released only by the poster's own counting call to the entry whose signed
 line names the stake and the report (spec §84, 3 Nov 2026), with no reserve, match or swap. Each release after a failed route
 goes to a different (builder, route), which the chain below assumes."""
-from ..models import bounty_chain, bounty_release, bounty_window
-from ..registry import num, pct, question, Result, table
+from ..fmt import num, pct, table
+from ..models.bounty import bounty_chain, bounty_release, bounty_window
+from ..params import Params
+from ..registry import question, Result
 
 SRC = "spec §80 (notes/unb-spec.md), protocol/spec/08-bounties.md R8.5, R8.9, R8.26 to R8.30; formal/UnbEconomy.lean §12"
 KEYS = ["bounty.builder_share", "bounty.burn", "bounty.platform", "bounty.minimum_unb", "bounty.respond_window_epochs"]
@@ -20,7 +22,7 @@ def _self_back(P, x, owns_platform=False):
           KEYS, "self-dealer's UNB back per UNB staked, owning everything but the burn", "< 1",
           margin=lambda P: 1 - _self_back(P, 20 * P["bounty.minimum_unb"], True) / (20 * P["bounty.minimum_unb"]),
           source=SRC)
-def d1(P):
+def bounty_stakes(P: Params) -> Result:
     b, u, p = P["bounty.builder_share"], P["bounty.burn"], P["bounty.platform"]
     x = 20 * int(P["bounty.minimum_unb"])
     back, back_all = _self_back(P, x), _self_back(P, x, True)
@@ -30,7 +32,8 @@ def d1(P):
         rows.append([pct(share), num(x), num(r["builder_net"]), num(r["burn"]), num(r["platform"]), num(r["left"])])
     chain = bounty_chain(x, b, u, p, 4)
     for c in chain:
-        assert c["builder_net"] + c["burn"] + c["platform"] + c["left"] == c["stake"]
+        if c["builder_net"] + c["burn"] + c["platform"] + c["left"] != c["stake"]:
+            raise ValueError(f"bounty release {c['release']} does not conserve its stake: {c}")
     burned = sum(c["burn"] for c in chain)
     w = P["bounty.respond_window_epochs"]
     t = table(["builder share", "stake", "builder nets", "burned", "platform", "left staked for the poster"], rows)

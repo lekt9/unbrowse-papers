@@ -1,13 +1,12 @@
 """Map size over time (Lewis, 26 Oct 2026): sites(t) grows from today's registry toward the indexable web; R(t), k = 5R/N
 and the map prize follow it; rebuild cost per route is measured, scripted or model-driven."""
-import math
 import unittest
 
 from _path import ROOT  # noqa: F401
 from calc.headline import (CEILING, MAP_MONTHS, horizon, map_holders, map_peak, map_prize, map_routes, map_sites,
                            route_rebuild, routes_per_holder, sites_at, zipf_norm, zipf_shares, zipf_stats)
 from calc.params import load
-from calc.registry import load_all
+from calc.questions import load_all
 
 
 class SitesOverTime(unittest.TestCase):

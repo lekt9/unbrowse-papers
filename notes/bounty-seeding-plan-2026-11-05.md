@@ -1,4 +1,5 @@
 <!--
+Records the design as of 5 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.
 DRAFT for Lewis. NOT EXECUTED. Seeding the map's top-demand sites with founder bounty stakes, from V19 (papers PR #87,
 calc/accelerate.py). Rules: R8.1 to R8.35, R8.12 (the founder posts as an ordinary holder), R11.13 (disclosed).
 Amounts in brackets are Lewis's to set: they spend the founder's own UNB and are not protocol parameters.

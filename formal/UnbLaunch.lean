@@ -1298,16 +1298,15 @@ theorem gate_passed_lines_keep_right (minLines capBps tauBps lines failed est k 
   simp only [gateRight, Bool.and_eq_true] at *
   exact ⟨passed_lines_keep_right minLines capBps lines failed k h.1, h.2⟩
 
-/-- **Failed lines pay the serving holders their 5% under the gate too**
-(`Unb.failed_line_pays_holders`, spec §47.2): exactly ⌊p/20⌋ with the right,
-the whole fee without it. -/
+/-- **A failed line pays nobody under the gate too** (`Unb.failed_line_pays_holders`,
+spec §47.2, R4.20): nothing with the right, the whole fee without it, so a payer
+within the cap fails for free. -/
 theorem gate_failed_line_pays_holders (minLines capBps tauBps lines failed est p : Nat) :
     holderShare p ≤ failedLinePays (gateRight minLines capBps tauBps lines failed est) p ∧
     (gateRight minLines capBps tauBps lines failed est = true →
-      failedLinePays true p = p / 20) := by
+      failedLinePays true p = 0) := by
   refine ⟨(failed_line_pays_holders _ p).1, fun _ => ?_⟩
-  simp only [failedLinePays, ↓reduceIte]
-  exact (failed_line_pays_holders true p).2
+  exact (failed_line_pays_holders true p).2 rfl
 
 /-! ### 6.5 Escalation re-runs (§47.1 item 6)
 
@@ -2723,24 +2722,22 @@ def failedLineCost (right : Bool) (p : Nat) : Nat := if right then Unb.holderSha
 nothing; the serving share is burned. -/
 def failedLineServer (right : Bool) (p : Nat) : Nat := if right then 0 else Unb.holderShare p
 
-/-- **Failing is never free and never pays the server**: under the refund
-right a failed line costs the payer exactly the 5% serving share (rounded
-down), and the server gets nothing from it. -/
+/-- **A failed line under the refund right pays nobody**: with the 5% serving
+share retired, what §51 burned is now nothing, so the payer pays nothing and
+the server gets nothing (a failed line is always free, section 13). -/
 theorem failed_line_pays_nobody (p : Nat) :
-    failedLineCost true p = p / 20 ∧ failedLineServer true p = 0 := by
-  simp [failedLineCost, failedLineServer, Unb.holderShare]; omega
+    failedLineCost true p = 0 ∧ failedLineServer true p = 0 := by
+  simp [failedLineCost, failedLineServer, Unb.holderShare]
 
-/-- **Paying yourself when you serve your own route**: since §51 the
-contributor usually serves its own entry, so a self-payer owning the route
-gets the serving share back too (`ownsHolders` in `Unb.selfPayGain` is now
-"owns the server"). It still loses at least 40% of every fake fee on a site it
-doesn't own, and at least 10% owning the site as well (`Unb.wash_own_site_holders`). -/
+/-- **Paying yourself when you serve your own route**: a self-payer owning the
+route gets everything a route is paid, so it still loses the site's share and
+the burn, 35% of every fake fee on a site it doesn't own, and the burn, 5%,
+owning the site as well (`Unb.wash_own_site`). -/
 theorem wash_route_and_server (p : Nat) :
-    5 * Unb.selfPayGain p false false true ≤ -(2 * p : Int) := by
+    20 * Unb.selfPayGain p false false true ≤ -(7 * p : Int) := by
   have := Unb.split_conserves p
-  have : 20 * (Unb.contribShare p + Unb.holderShare p) ≤ 12 * p := by
-    unfold Unb.contribShare Unb.holderShare; omega
-  simp [Unb.selfPayGain]; omega
+  have : 20 * Unb.contribShare p ≤ 13 * p := by unfold Unb.contribShare; omega
+  simp [Unb.selfPayGain, Unb.platformShare, Unb.holderShare]; omega
 
 /-- Failures never raise an entry's shrunk rate (with at least one use or
 pseudo-use; at zero, `n / 0 = 0` in Lean). -/
@@ -2928,116 +2925,79 @@ theorem builders_never_to_pool (V : Vest) (ops : List EOp) (e : ESupply) :
       ((estep V e' op).earmarked < e'.earmarked → (estep V e' op).pool = e'.pool) :=
   ⟨pool_never_from_earmarked V ops e, fun e' op => (earmark_never_to_pool V e' op).1⟩
 
-/-! ## 13. Failed calls are free, within a cap (spec §70, 31 October 2026)
+/-! ## 13. A failed fetch is always free (decide.failed-fetch-always-free, 12 November 2026)
 
-A failed line pays nobody and costs its payer nothing while the payer's failed
-lines over the window stay within `ρ·max(n, N)`: `ρ` is `rhoBps` basis points,
-`n` its paid lines over the window and `N` = `minLines`. A failed line beyond
-that pays as a passed line. No record is needed to fail for free; the floor `N`
-bounds what a fresh identity can take. Replaces the earned refund right
-(`Unb.refundRight`, spec §38 and §47.2) and the burned serving share of §51. -/
+A failed line costs its payer nothing and pays nobody, whatever share of the
+payer's lines fail. The contract keeps no count of failures and charges no
+failed line. This replaces the free-failure cap of spec §70.1 item 2 (failed
+lines free within `ρ·max(n, N)` over a window, past it paying as passed lines)
+and its value limit (`decide.fail-value-five`), which are removed. What it
+costs, said plainly: the payer signs pass or fail itself, so a payer that
+always signs fail gets every answer unpaid, and nothing here bounds that. -/
 
-/-- Whether a payer with `lines` paid lines over the window, `failed` of them
-marked failed (this one included), still fails for free. -/
-def failFree (rhoBps minLines lines failed : Nat) : Bool :=
-  decide (failed * 10000 ≤ rhoBps * max lines minLines)
+/-- What a line of price `p` charges its payer on chain, as the payer signed
+it: the price if it passed, nothing if it failed. -/
+def lineCharge (passed : Bool) (p : Nat) : Nat := if passed then p else 0
 
-/-- What a failed line of price `p` costs its payer. -/
-def failCharge (rhoBps minLines lines failed p : Nat) : Nat :=
-  if failFree rhoBps minLines lines failed then 0 else p
+/-- What a payer is charged for a sequence of signed lines `(passed, price)`. -/
+def chargeTotal (ls : List (Bool × Nat)) : Nat := (ls.map fun l => lineCharge l.1 l.2).sum
 
-/-- Within the cap a failed line costs its payer nothing, so it pays nobody. -/
-theorem free_failure_costs_nothing (rhoBps minLines lines failed p : Nat)
-    (h : failFree rhoBps minLines lines failed = true) :
-    failCharge rhoBps minLines lines failed p = 0 := by
-  simp [failCharge, h]
+/-- What the passed lines of a sequence cost, at their prices. -/
+def passedTotal (ls : List (Bool × Nat)) : Nat := ((ls.filter fun l => l.1).map fun l => l.2).sum
 
-/-- Over the cap a failed line pays in full, as a passed line: still served,
-never banned. -/
-theorem over_cap_failure_pays_in_full (rhoBps minLines lines failed p : Nat)
-    (h : rhoBps * max lines minLines < failed * 10000) :
-    failCharge rhoBps minLines lines failed p = p := by
-  have hf : failFree rhoBps minLines lines failed = false := by
-    simp [failFree]; omega
-  simp [failCharge, hf]
+/-- **A failed line costs its payer nothing, so it pays nobody**: for every
+price, with no condition on how many of the payer's lines failed. -/
+theorem free_failure_costs_nothing (p : Nat) : lineCharge false p = 0 := rfl
 
-/-- What a payer avoids by marking lines failed is at most `ρ` of
-`max(n, N)` lines at full price. -/
-theorem free_failures_bounded (rhoBps minLines lines failed p : Nat)
-    (h : failFree rhoBps minLines lines failed = true) :
-    failed * p * 10000 ≤ rhoBps * max lines minLines * p := by
-  simp [failFree] at h
-  have h3 : failed * p * 10000 = failed * 10000 * p := by
-    rw [Nat.mul_assoc, Nat.mul_comm p 10000, ← Nat.mul_assoc]
-  rw [h3]
-  exact Nat.mul_le_mul_right _ h
+/-- **Failures never add to what a payer is charged**: over any sequence of
+signed lines, however many failed, the payer is charged exactly the prices of
+its passed lines. -/
+theorem charge_is_passed_lines (ls : List (Bool × Nat)) : chargeTotal ls = passedTotal ls := by
+  induction ls with
+  | nil => rfl
+  | cons l ls ih =>
+    obtain ⟨b, p⟩ := l
+    cases b <;> simp_all [chargeTotal, passedTotal, lineCharge, List.filter]
 
-/-- At the adopted numbers (25%, 20 lines) a fresh payer fails for free at
-most 5 times before it has 20 paid lines, and never a 6th. -/
-theorem fresh_payer_free_failures :
-    (∀ lines, lines ≤ 20 → failFree 2500 20 lines 5 = true) ∧
-    (∀ lines, lines ≤ 20 → failFree 2500 20 lines 6 = false) := by
-  constructor
-  · intro lines h
-    have hm : max lines 20 = 20 := Nat.max_eq_right h
-    simp [failFree, hm]
-  · intro lines h
-    have hm : max lines 20 = 20 := Nat.max_eq_right h
-    simp [failFree, hm]
+/-- **A payer that signs every line failed is charged nothing**: the cost of
+the always-fail payer, which nothing on chain bounds. -/
+theorem always_fail_pays_nothing (ps : List Nat) :
+    chargeTotal (ps.map fun p => (false, p)) = 0 := by
+  rw [charge_is_passed_lines]
+  induction ps with
+  | nil => rfl
+  | cons p ps ih => simpa [passedTotal, List.filter] using ih
 
-/-- Paying for more lines never takes free failures away. -/
-theorem passed_lines_keep_free (rhoBps minLines lines failed k : Nat)
-    (h : failFree rhoBps minLines lines failed = true) :
-    failFree rhoBps minLines (lines + k) failed = true := by
-  simp [failFree] at h ⊢
-  have hm : max lines minLines ≤ max (lines + k) minLines := by
-    simp only [Nat.max_def]; split <;> split <;> omega
-  have := Nat.mul_le_mul_left rhoBps hm
-  omega
+/-! The false-fail gate (R4.26, R4.27): a server may decline a payer whose
+estimated false-fail rate `est` (basis points; abstract) is above τ, from what
+it saw itself. It is each server's own choice and never moves money: a served
+failed line is still free, and a declined call makes no line. -/
 
+/-- Whether a server applying the gate serves the payer. -/
+def failGate (tauBps est : Nat) : Bool := decide (est ≤ tauBps)
 
-/-! The false-fail gate on the free-failure cap (§70.1 item 2, R4.27, R4.29):
-a server or contributor applying the gate grants a free failure only when the
-contract's cap does and the payer's estimated false-fail rate `est` (basis
-points; abstract) is at most τ. Replaces the gate on the refund right
-(`gateRight`, §6.4), which is history. -/
+/-- What a failed call costs its payer under the gate: nothing if served (the
+line is free), nothing if declined (there is no line). -/
+def gateCharge (tauBps est p : Nat) : Nat :=
+  if failGate tauBps est then lineCharge false p else 0
 
-def failGate (rhoBps minLines tauBps lines failed est : Nat) : Bool :=
-  failFree rhoBps minLines lines failed && decide (est ≤ tauBps)
+/-- **The gate never charges a failed fetch, whatever the estimate**: it only
+decides whether a server serves, never what a failure costs. -/
+theorem fail_gate_never_charges (tauBps est p : Nat) : gateCharge tauBps est p = 0 := by
+  simp [gateCharge, lineCharge]
 
-/-- What a failed line of price `p` costs a payer under the gate. -/
-def gateCharge (rhoBps minLines tauBps lines failed est p : Nat) : Nat :=
-  if failGate rhoBps minLines tauBps lines failed est then 0 else p
-
-/-- **The gate never grants a free failure the contract's cap would not.** -/
-theorem fail_gate_within_cap (rhoBps minLines tauBps lines failed est : Nat)
-    (h : failGate rhoBps minLines tauBps lines failed est = true) :
-    failFree rhoBps minLines lines failed = true := by
-  simp only [failGate, Bool.and_eq_true] at h; exact h.1
-
-/-- **The cap holds whatever the estimate says**: over the cap, a failed line
-pays in full for every estimate, even an estimate of zero. -/
-theorem fail_backstop_whatever_estimate (rhoBps minLines tauBps lines failed est p : Nat)
-    (h : rhoBps * max lines minLines < failed * 10000) :
-    gateCharge rhoBps minLines tauBps lines failed est p = p := by
-  have : failFree rhoBps minLines lines failed = false := by
-    simp [failFree]; omega
-  simp [gateCharge, failGate, this]
-
-/-- Above τ, a failed line pays in full. -/
-theorem fail_over_tau_pays (rhoBps minLines tauBps lines failed est p : Nat)
-    (h : tauBps < est) :
-    gateCharge rhoBps minLines tauBps lines failed est p = p := by
-  have : decide (est ≤ tauBps) = false := by simp; omega
-  simp [gateCharge, failGate, this]
+/-- Above τ the gate declines the payer. -/
+theorem fail_over_tau_declines (tauBps est : Nat) (h : tauBps < est) :
+    failGate tauBps est = false := by
+  simp [failGate]; omega
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
-#print axioms UnbLaunch.free_failures_bounded
-#print axioms UnbLaunch.passed_lines_keep_free
-#print axioms UnbLaunch.fail_gate_within_cap
-#print axioms UnbLaunch.fail_backstop_whatever_estimate
-#print axioms UnbLaunch.fail_over_tau_pays
+#print axioms UnbLaunch.free_failure_costs_nothing
+#print axioms UnbLaunch.charge_is_passed_lines
+#print axioms UnbLaunch.always_fail_pays_nothing
+#print axioms UnbLaunch.fail_gate_never_charges
+#print axioms UnbLaunch.fail_over_tau_declines
 #print axioms UnbLaunch.lrun_total
 #print axioms UnbLaunch.lrun_burned
 #print axioms UnbLaunch.circulating_grows_only_by_distribution

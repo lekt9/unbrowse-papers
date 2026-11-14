@@ -81,6 +81,21 @@ class Parity(unittest.TestCase):
                 for i, (a, b) in enumerate(zip(v, g[k])):
                     self.assertTrue(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12), (k, i, a, b))
 
+    def test_headline_holds_only_what_the_page_mirrors(self):
+        """headline.py is the JS-mirrored core: every public function in it has a JS counterpart (same name, or
+        camelCase), so a formula index.html does not use belongs in calc/models instead."""
+        import inspect
+        from calc import headline as H
+        model = re.search(r'<script id="model">(.*?)</script>', HTML, re.S).group(1)
+        js = set(re.findall(r"function (\w+)\s*\(", model))
+        # price_path: the page builds its crash path inline; clear_caches: Python's memo, nothing to mirror
+        exempt = {"price_path", "clear_caches"}
+        for name, fn in inspect.getmembers(H, inspect.isfunction):
+            if fn.__module__ != H.__name__ or name.startswith("_") or name in exempt:
+                continue
+            camel = re.sub(r"_(\w)", lambda m: m.group(1).upper(), name)
+            self.assertTrue(name in js or camel in js, f"headline.{name} has no JS counterpart in index.html")
+
     def test_defaults_match_params(self):
         defaults = json.loads(re.search(r'<script id="defaults" type="application/json">(.*?)</script>', HTML, re.S).group(1))
         P = load()

@@ -2,11 +2,12 @@
 (b) verdicts that flip inside a plausible knob range, with the flip point,
 (c) failure modes found by sweeping global parameters, (d) paper claims the
 calculator contradicts."""
-import re
 import itertools
 import math
 
-from .registry import pct, usd
+from .fmt import pct
+from .registry import margin_at
+from .models.flywheel import crash_response
 
 SWEEP = {
     "fees.split": ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5"],
@@ -25,45 +26,43 @@ def _grid(lo, hi, n, as_int):
     return pts
 
 
-def _safe(f, P):
-    try:
-        v = f(P)
-        return v if isinstance(v, (int, float)) and not math.isnan(v) else None
-    except Exception:
-        return None
+def _bisect_flip(q, P, key, a, va, b, as_int, steps=40):
+    """Narrow [a, b], where q's margin changes sign (a has margin va), to the flip point; the end on b's side for an
+    integer knob, the midpoint otherwise. Stops early where the margin is undefined."""
+    for _ in range(steps):
+        mid = (a + b) / 2
+        if as_int:
+            mid = int(round(mid))
+            if mid in (a, b):
+                break
+        vm = margin_at(q, P.with_({key: mid}))
+        if vm is None:
+            break
+        if (vm > 0) == (va > 0):
+            a, va = mid, vm
+        else:
+            b = mid
+    return b if as_int else (a + b) / 2
 
 
 def flips(R, P, n=13):
+    """For every fast question with a margin and every knob it declares: where inside the knob's range the verdict
+    flips, which side holds, and whether the default holds."""
     out = []
     for q in R.values():
         if not q.margin or q.slow:
             continue
-        m0 = _safe(q.margin, P)
+        m0 = margin_at(q, P)
         for key, lo, hi in q.knobs:
             as_int = isinstance(P[key], int) and not isinstance(P[key], bool)
-            pts = _grid(lo, hi, n, as_int)
-            vals = [(x, _safe(q.margin, P.with_({key: x}))) for x in pts]
+            vals = [(x, margin_at(q, P.with_({key: x}))) for x in _grid(lo, hi, n, as_int)]
             vals = [(x, v) for x, v in vals if v is not None]
             for (x1, v1), (x2, v2) in zip(vals, vals[1:]):
                 if (v1 > 0) == (v2 > 0):
                     continue
-                a, b, va = x1, x2, v1
-                for _ in range(40):
-                    mid = (a + b) / 2
-                    if as_int:
-                        mid = int(round(mid))
-                        if mid in (a, b):
-                            break
-                    vm = _safe(q.margin, P.with_({key: mid}))
-                    if vm is None:
-                        break
-                    if (vm > 0) == (va > 0):
-                        a, va = mid, vm
-                    else:
-                        b = mid
-                holds_side = "above" if v2 > 0 else "below"
-                out.append({"q": q.id, "title": q.title, "knob": key, "default": P[key], "flip": b if as_int else (a + b) / 2,
-                            "holds": holds_side, "range": (lo, hi), "default_holds": m0 is not None and m0 > 0})
+                out.append({"q": q.id, "title": q.title, "knob": key, "default": P[key],
+                            "flip": _bisect_flip(q, P, key, x1, v1, x2, as_int), "holds": "above" if v2 > 0 else "below",
+                            "range": (lo, hi), "default_holds": m0 is not None and m0 > 0})
     return out
 
 
@@ -75,12 +74,12 @@ def sweep(R, P):
     for q in R.values():
         if not q.margin or q.slow:
             continue
-        m0 = _safe(q.margin, P)
+        m0 = margin_at(q, P)
         if m0 is None:
             continue
         diff, sign = [], {}
         for combo in itertools.product(*(SWEEP[k] for k in keys)):
-            v = _safe(q.margin, P.with_(dict(zip(keys, combo))))
+            v = margin_at(q, P.with_(dict(zip(keys, combo))))
             if v is None:
                 continue
             sign[combo] = v > 0
@@ -124,20 +123,20 @@ def pos_missed(results):
         if line == "{q11}":
             if "Q11" not in results:
                 continue
-            n = dict(results["Q11"].numbers)
+            n = results["Q11"].values
             line = (f"**Insider blocks dwarf public stake.** Without an eligibility ban the company's blocks (vested treasury, "
-                    f"reserve, LP) hold 3 of 5 on {n['company blocks, month 24']} of routes at month 24 against $50k of public "
-                    f"stake; earned-only distribution still hands {n['founder under earned-only, month 24']} to the founder "
+                    f"reserve, LP) hold 3 of 5 on {n['company_m24']} of routes at month 24 against $50k of public "
+                    f"stake; earned-only distribution still hands {n['founder_m24']} to the founder "
                     f"as top contributor (Q11).")
         elif line == "{gg}":
             if "Q9" not in results:
                 continue
-            n = dict(results["Q9"].numbers)
-            pays = n["stake seat income pays for, pilot / 100,000 agents"].split(" / ")
+            n = results["Q9"].values
+            pays = n["income_pays"]
             line = (f"**Security budget (Gans-Gandal).** The holders' share pays for {pays[0]} of honest stake at the pilot "
                     f"and {pays[1]} at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about "
-                    f"{n['min stake / map value']} the map value, and the map grows: {n['min stake, month 60, scripted / model']} "
-                    f"at month 60 and {n['min stake, ceiling, scripted / model']} at the ceiling (scripted / model-driven "
+                    f"{n['min_stake_per_map']} the map value, and the map grows: {n['min_stake_m60']} "
+                    f"at month 60 and {n['min_stake_ceiling']} at the ceiling (scripted / model-driven "
                     f"rebuild cost) (Q9).")
         out.append(line)
     return out
@@ -147,30 +146,28 @@ def fw_missed(results, P):
     """Failure modes found while modelling the flywheel (F1-F6), with their numbers."""
     if "F1" not in results:
         return []
-    n1, n5, n6 = (dict(results[k].numbers) for k in ("F1", "F5", "F6"))
-    n3 = dict(results["F3"].numbers)
-    from .questions.flywheel import _crash
-    d500 = _crash(P, 12, "permanent")
-    d50 = _crash(P.with_({"flywheel.maintain_per_contributor": 50.0}), 12, "permanent")
+    n1, n3, n5, n6 = (results[k].values for k in ("F1", "F3", "F5", "F6"))
+    d500 = crash_response(P, 12, "permanent")
+    d50 = crash_response(P.with_({"flywheel.maintain_per_contributor": 50.0}), 12, "permanent")
     return [
         f"**Earned-only stake starts at zero; the map does not.** Seat stake is earned per paid dollar, so CoC/PfC is "
-        f"{n1['lowest CoC/PfC after month 12, slow / base / fast']} (slow / base / fast) at its lowest after month 12 and "
-        f"needs a {n5['band needed from month 12 / 24 / 36, base'].split(' / ')[0]} value band to hold 1.5 from month 12 "
+        f"{n1['lowest_after_12']} (slow / base / fast) at its lowest after month 12 and "
+        f"needs a {n5['band_needed'][0]} value band to hold 1.5 from month 12 "
         f"(F1, F5). Launch needs another seat rule (Draft 51 record seats or bonds) until earned stake catches up.",
-        f"**Security in the middle is borrowed from momentum.** The base peak ({n1['peak CoC/PfC, base']}) comes while "
+        f"**Security in the middle is borrowed from momentum.** The base peak ({n1['peak_base']}) comes while "
         f"paid use grows and the speculative premium lifts price over the anchor; when growth slows the premium goes and "
-        f"the ratio falls ({n1['CoC/PfC at month 59, slow / base / fast']} at month 59, slow / base / fast) (F1, F2).",
+        f"the ratio falls ({n1['ratio_m59']} at month 59, slow / base / fast) (F1, F2).",
         "**A faster flywheel is not safer late.** It saturates the agent market and splits a fixed, halving release among "
         "more contributors; pay falls under reservation, churn rises and leavers take their stake (F1). Stake should "
         "outlive the contributor: lock or vest staked UNB to route upkeep, not to the person.",
         f"**The launch float dilutes the anchor.** UNB in circulation that nobody stakes (the pool's 100M) lowers price per "
         f"UNB without adding stake; it ranks among the top levers (F6). Not in the brief's lever list.",
         f"**Stake is UNB, the prize is dollars.** An 80% fall cuts CoC/PfC 80% the same day; the worst month to fall is "
-        f"{n3['worst crash month']} (months to recover, transient / permanent: "
-        f"{n3['months to recover CoC/PfC, transient / permanent']}), and even a recovered price leaves fewer contributors for good because growth compounds (F3).",
-        f"**The top lever is washable.** Top: {n6['top lever']}. Fee level, the value band and issuance per paid dollar all act "
+        f"{n3['worst_month']} (months to recover, transient / permanent: "
+        f"{n3['recover_months']}), and even a recovered price leaves fewer contributors for good because growth compounds (F3).",
+        f"**The top lever is washable.** Top: {n6['top_lever']}. Fee level, the value band and issuance per paid dollar all act "
         f"through measured paid use, which a self-payer owning route, site and holders produces for free (X3). The top "
-        f"lever that cannot be washed is {n6['top unwashable lever']}, which today does not exist: reading signs nothing "
+        f"lever that cannot be washed is {n6['top_unwashable']}, which today does not exist: reading signs nothing "
         f"(Q8).",
         f"**Map decay never binds at the default upkeep.** One contributor keeps {P['flywheel.maintain_per_contributor']:g} "
         f"routes working, so even the {pct(d500['lost_c'])} contributor loss of a permanent re-rating in month 12 leaves "
@@ -181,13 +178,13 @@ def fw_missed(results, P):
 
 
 def _pos_claim(results):
-    n8, n9, n14 = (dict(results[k].numbers) for k in ("Q8", "Q9", "Q14"))
-    return (f"Capital yes: the attacker must match the honest stake ({n8['attacker capital for 50% (default stake)']} at "
-            f"default). Loss no: reading is not slashable, so it loses {n8['net loss, read and exit']}. CoC/PfC >= 1.5 needs "
-            f"{n9['min stake / map value']} the map's rebuild value, which grows with the map: {n9['min stake, month 60, scripted / model']} "
-            f"at month 60, {n9['min stake, ceiling, scripted / model']} at the ceiling (scripted / model-driven); the default "
-            f"$50,000 falls short from {n9['default stake below 1.5 from, scripted / model']}. For a static month-0 map "
-            f"earned-only stake first reaches it in month ({n14['first month CoC/PfC >= 1.5']}).")
+    n8, n9, n14 = (results[k].values for k in ("Q8", "Q9", "Q14"))
+    return (f"Capital yes: the attacker must match the honest stake ({n8['capital_50']} at "
+            f"default). Loss no: reading is not slashable, so it loses {n8['net_read']}. CoC/PfC >= 1.5 needs "
+            f"{n9['min_stake_per_map']} the map's rebuild value, which grows with the map: {n9['min_stake_m60']} "
+            f"at month 60, {n9['min_stake_ceiling']} at the ceiling (scripted / model-driven); the default "
+            f"$50,000 falls short from {n9['default_below_from']}. For a static month-0 map "
+            f"earned-only stake first reaches it in month ({n14['first_month']}).")
 
 
 def changed(results):
@@ -209,12 +206,12 @@ def paper_claims(results):
     if g("S2"):
         add("§15 Table (threats), row 'Grinding identities'",
             "Each now costs a record, about $0.20 of real fees at a cent a fetch and two epochs, so about $206 rather than $6.",
-            "S2, N1", g("S2").answer.split(". ")[1] + ".", "contradicted")
+            "S2, N1", g("S2").cite, "contradicted")
     if g("S5"):
         add("§10 'The numbers come from simulation (E4...)', §19, A23",
             "a careful single wallet that stays just under 25% avoids about 17% of its fees ... while a payer holds the right "
             "it avoids at most 25% of the fees on its lines.",
-            "S5, E4", g("S5").answer.split(". ", 1)[1], "contradicted in meaning (bound true over own lines only)")
+            "S5, E4", g("S5").cite, "contradicted in meaning (bound true over own lines only)")
     if g("S5"):
         add("§7 'Why these five rules', §10",
             "2,500 sponsored identities a day could copy the whole map in about two hours (S5): a missing boundary.",
@@ -226,7 +223,7 @@ def paper_claims(results):
             "E9, E3", g("E9").answer, "understated (29 to 58)")
     if g("P4"):
         add("§12 Onboarding, item 1", "the reserve converts a small amount of UNB to fund it: a small sale by the reserve",
-            "P4", g("P4").answer.split(". ")[-1], "contradicted at $100k depth")
+            "P4", g("P4").cite, "contradicted at $100k depth")
     if g("S6"):
         add("§12 'What holds UNB'", "What the design avoids is forced selling",
             "S6, S6b, Q4", "Dollar-anchored pledges withhold half of pay for about 60 days after -80% (S6) and release about 80% "
@@ -234,10 +231,10 @@ def paper_claims(results):
             "contradicted in part")
     if g("Q6"):
         add("§17/§18 cold start", "the illustrative fee is about $0.01, replacing $0.0001 (S1)",
-            "S1, Q6", g("S1").answer.split(". ")[0] + ".", "holds as arithmetic; demand at 100x the fee is unmeasured (A10)")
+            "S1, Q6", g("S1").cite, "holds as arithmetic; demand at 100x the fee is unmeasured (A10)")
     if g("P3"):
         add("§9 'What the larger pledge is for'", "about $700k to $715k is locked",
-            "P3", g("P3").answer.split(" Matches")[0], "holds")
+            "P3", g("P3").cite, "holds")
     if g("P5"):
         add("Annex D 'Funding development'", "the pool fee yields at most about $10k a month at $1M a month",
             "P5", "$9,000 at $1M with 80% of payouts cashed out; $10,000 if all are.", "holds")
@@ -258,34 +255,33 @@ def paper_claims(results):
             "true for capital, false for loss: reading is not slashable, and a fixed stake loses to a map that grows "
             "toward the indexable web")
     if g("R1"):
-        n = dict(g("R1").numbers)
+        n = g("R1").values
         add("§13 ring placement", "a ring position is fixed at H(agentId), so an identity cannot be ground close to a "
             "route it wants", "R1",
-            f"ERC-8004 agentId is {n['ERC-8004 agentId']}; register-and-discard still reads a chosen route in "
-            f"{n['registrations to read one chosen route']} registrations, {n['cost to read one chosen route, paid writes']} "
-            f"with paid writes ({n['grind cost / rebuild, scripted / model-driven']}x the measured rebuild cost, scripted / "
+            f"ERC-8004 agentId is {n['agent_id']}; register-and-discard still reads a chosen route in "
+            f"{n['registrations']} registrations, {n['grind_cost']} "
+            f"with paid writes ({n['grind_per_rebuild']}x the measured rebuild cost, scripted / "
             f"model-driven).",
             "partly contradicted: not offline, but online grinding is bounded only by write cost")
     if g("Q9"):
-        n = dict(g("Q9").numbers)
+        n = g("Q9").values
         add("Memory / spec §39 working figure (not in the paper)", "the map is worth about $100k to copy", "Q9",
             f"Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is "
-            f"{n['map value scripted / model, month 0']} at month 0, {n['map value scripted / model, month 60']} at month "
-            f"60 and {n['map value scripted / model, ceiling']} at the indexable-web ceiling; $100k was a placeholder.",
+            f"{n['map_value_m0']} at month 0, {n['map_value_m60']} at month "
+            f"60 and {n['map_value_ceiling']} at the indexable-web ceiling; $100k was a placeholder.",
             "contradicted as a fixed figure (placeholder; the measured value is a curve over time)")
     if g("Q11"):
         add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%", "Q11",
-            g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")
+            g("Q11").cite, "needs an insider-eligibility ban before any stake-weighted seat")
     if g("F1"):
         add("Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper)",
             "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake",
             "F1-F6", g("F1").verdict + "; " + g("F5").verdict + ".",
             "true for the map, false for security early: earned stake trails the map "
-            + (f"until month {int(m.group(1)) + 1}" if (m := re.search(r"last below in month (\d+)", g("F1").verdict))
-               else "for years") + " and the middle depends on momentum")
+            + (f"until month {lb + 1}" if (lb := g("F1").values.get("last_below")) is not None else "for years") + " and the middle depends on momentum")
     if g("Q5"):
         add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
-            "Q5, N3", g("Q5").answer.split(". ")[1] + ".", "would not reach the $10k target at launch depth")
+            "Q5, N3", g("Q5").cite, "would not reach the $10k target at launch depth")
     return out
 
 

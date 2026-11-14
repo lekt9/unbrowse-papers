@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Cross-check the simulator's contract formulas (sim.py section 1) against formal/UnbLaunch.lean.
 
@@ -146,9 +148,12 @@ def part1(n, rng):
     L = sim.ledger_new(100, a=60, b=40)
     try:
         sim.ledger_move(L, "a", "b", 61)
+    except sim.LedgerError:
+        refused = True
+    else:
+        refused = False
+    if not refused:
         fails.append("ledger allowed a negative balance")
-    except AssertionError:
-        pass
 
 
 def nsub7(B):

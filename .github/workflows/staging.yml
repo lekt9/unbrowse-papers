@@ -36,9 +36,39 @@ jobs:
           echo "STAGING_PROOFS_PASSED"
       - name: Protocol spec and parameters agree
         run: python3 -I tools/protocol.py check
+      - name: Calculator tests (models, JS parity, reproductions)
+        run: |
+          node --version   # test_js_parity skips without node; the runner image ships it
+          python3 -I calc check 2>&1 | tee calc.out
+          grep -q CALC_CHECK_PASSED calc.out || { echo "::error::python3 -I calc check failed"; exit 1; }
+      - uses: actions/setup-python@v5        # a pip-managed Python, so the simulation tests can install numpy
+        with:
+          python-version: "3.12"
+      - name: Tools tests (protocol.py, paper.py)
+        run: |
+          python3 -m pip install --quiet "markdown>=3.5" "numpy>=2" "scipy>=1.13"
+          python3 -I -m unittest discover -s tools/tests
+      - name: Simulation regression tests
+        run: |
+          python3 -I sim/test_sims.py 2>&1 | tee sim.out
+          grep -q SIM_CHECK_PASSED sim.out || { echo "::error::python3 -I sim/test_sims.py failed"; exit 1; }
+
+
+  quint:
+    # Type-checks every Quint model and runs its deterministic checks. The long sweeps stay manual.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Quint 0.33.1
+        run: npm install -g @informalsystems/quint@0.33.1
+      - name: Quint models
+        run: sh experiments/run-quint.sh
 
   promote:
-    needs: proofs
+    needs: [proofs, quint]
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     permissions:

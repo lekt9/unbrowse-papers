@@ -1,105 +1,75 @@
-## 7. Serving
+## 7. Peer-to-peer serving, liveness and the hash table
 
-Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines on the call path (spec §52.1 item 5). Unbrowse runs core infrastructure beside it: usage telemetry and releases (R1.10, R11.13; spec §70.1 item 9).
+*Informative:* Nobody hosts a central directory of Unbrowse routes. Nodes find domain listings and fetch content-addressed recipe bodies directly from one another over a Kademlia distributed hash table, seeding cached routes the way BitTorrent peers share files. Because every byte is verified against the listing's cryptographic hash, seeders cannot tamper with recipes and require neither bonds nor serving fees.
 
-| Term | Meaning |
-|---|---|
-| Server | The node that serves an entry's body to a payer: the contributor's own node, a host it names, or a seeder. |
-| Seeder | A node that holds an entry's body it fetched before and advertises itself as a provider of it (R7.18). |
-| Provider record | A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier, or holds listings for a site (R7.21). |
-| Site key | `/unbrowse/site/<registrable domain>`: the hash-table key under which nodes advertise a site's listings. |
-| Peer | One node in the hash table, with its own libp2p peer ID and position. One identity may run several (R7.22). |
-| Dark entry | An entry that was tried in an epoch and served no body in it. |
-| Off the ranking | Skipped by every client for picks, defaults and exploration, while staying listed. |
+### 7.1 Who serves recipes
 
-### 7.1 Who serves
+**R7.1** *(client†)* Any node holding an entry's canonical bytes MAY serve them: the contributor's own nodes discovered via ERC-8004 metadata (R1.15), contributor-designated hosts, or any peer seeder (R7.18). Routes are never centrally assigned, sharded or key-split across operators.
 
-**R7.1** Any node that holds an entry's body MAY serve it: the contributor's nodes, found from the contributor's identity metadata (R1.15), a host the contributor names, or a seeder (R7.18). No node is assigned routes, nothing is re-dealt, and no key is split. *(client)* (spec §51.1 item 1, §52.1 item 1)
+**R7.3** *(client†)* Seeders and designated hosts require zero bond and zero prior reputation to serve because hash verification makes tampering impossible (R7.19). Unresponsive providers are dropped locally by clients (R7.20).
 
-**R7.2** Removed (spec §51). It fixed a node's ring position; there is no ring.
+**R7.6** The protocol serving share of a passed detail fee is {{fees.server}} (R4.3), with zero payment on every failed line (`decide.failed-fetch-always-free`) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.
 
-**R7.3** A host or seeder needs no bond and no record to serve, because it cannot alter what it serves (R7.19). It is paid as a server (R7.6), and a provider that answers nothing is dropped from that entry's providers (R7.20). *(client)* (spec §52.1 items 2 and 4; settles spec §51.3)
+**R7.18** *(client†)* Any full node that has paid for and cached an entry's body MAY seed it by publishing a signed provider record (`contentId`, `agentId`, signature) in the distributed hash table, valid for {{serving.provider_record}} and refreshed every {{serving.provider_refresh}} (publishing a signed withdrawal on clean shutdown). Lookups return at most {{serving.max_providers:n}} providers, rate-limited per peer, ignoring unregistered senders. Nodes seed cached entries naturally regardless of whether they hold the entry's coin (`decide.seeding-natural`); light-mode nodes do not seed.
 
-**R7.4** The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is OPEN (owner) (`privacy.relay`: {{privacy.relay}}). *(client)* (spec §51.3)
+**R7.22** *(client†)* Network peers are individual node processes rather than wallets. A single on-chain identity MAY register up to {{dht.nodes_per_identity:n}} distinct nodes in its metadata (R1.15), each with its own peer ID, routing position and connections, sharing the identity's payouts and coin holdings.
 
-**R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether the payer is within the free-failure cap (R4.20). *(client)* (spec §51.1 item 1, §54.1; whitepaper §6, §10)
+**R7.34** A full node that fetched and keeps a working route serves its signed listing and advertises a domain provider record only when its owner turns that on. By default it serves and announces only its own listings (R1.4), since a provider record tells the network which routes its owner's agents use (`decide.match-plan-answers`). Seeding stays natural for owners who opt in (`decide.seeding-natural`). Light nodes advertise nothing they fetched (R1.11).
 
-**R7.6** The node that served a passed line is paid {{fees.server}} of its fee (R4.3). On a failed line within the free-failure cap nobody is paid; beyond it the line pays as a passed line (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2, §70.1 item 2; `UnbLaunch.free_failure_costs_nothing`)
+### 7.2 Releasing and verifying bytes
 
-### 7.2 Re-dealing
+**R7.5** *(client†)* Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, and an active spending key within cap. No free-failure headroom is checked: a failed line is always free (`decide.failed-fetch-always-free`).
 
-**R7.7** Removed (spec §51). It re-dealt keys when a holder set changed; there are no holder sets.
+**R7.19** *(client†)* Clients MUST hash every received body and verify that it matches the content identifier inside the contributor-signed listing (R2.4, R2.14). Any mismatch counts as a failed attempt against that provider, is never paid, and is discarded unexecuted.
 
-**R7.8** Removed (spec §51). It left open who runs and pays for a re-deal.
+**R7.20** *(client†)* Providers that time out or return hash mismatches are locally demoted on R7.12's doubling backoff schedule up to {{liveness.penalty_cap}}; an entry counts as dark (R7.11) only when every known provider fails to serve it. Fetching clients also scan verified bytes for unsourced credentials and refuse to run, cache, seed or pay for flagged recipes (`credential.never`).
 
-### 7.3 Finding a server
+*Note:* On-chain leak takedowns (R6.15, R6.36) retired alongside `fraud.none`.
 
-**R7.9** A client finds a site's listings through the hash table (R7.21) and an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
+**R7.4** *(client†)* Direct peer fetches reveal to the serving node which content identifier a caller requested; optional relay or indexer-proxied fetches (`privacy.relay`: {{privacy.relay}}) remain open.
 
-**R7.10** Removed (spec §51). It specified a hash table of nodes caching encrypted bodies; there is no holder lookup.
+**R7.15** Recipe bytes are public commercial goods rather than DRM-encrypted secrets: once paid for, bytes are readable by the buyer. Exact copies map to the same entry and credit (R2.4), while modified copies launch separate curves and compete openly on rank (`decide.capital-copy-accepted`).
 
-### 7.4 Liveness
+### 7.3 Dark entries and availability fallback
 
-**R7.11** A try that gets no body is a failed use, and its receipt line names the unanswered request. An entry is dark for an epoch in which it was tried and served nothing. Clients detect it from receipts and take the entry off the ranking {{liveness.detection_lag}} later. Who reports a dark entry, and how many payers' reports it takes, are OPEN (owner) (`liveness.reports`: {{liveness.reports}}). How fast detection is in practice is a pilot measure (R11.10). *(client)* (spec §51.1 item 3, §51.3)
+**R7.11** *(client†)* A fetch attempt that receives no matching bytes from any provider writes a failed line, which costs nothing (`decide.failed-fetch-always-free`), and the node sets the entry aside in its own picks at once; it sends nothing on chain (`decide.failures-reported-off-chain`). An entry tried during an epoch with zero successful deliveries is dark for that epoch (R7.12). Who reports a dark entry to other nodes, and how many reports it takes ({{liveness.reports}}), stays open and is measured in the pilot (R11.10).
 
-**R7.12** On its `k`-th dark epoch an entry is off the ranking for `min(2^(k−1), P)` epochs, with `P` = {{liveness.penalty_cap}}: one epoch, then two, four and so on, doubling to the cap. Callers skip it and try the next entry. It returns to the ranking when its period ends. Whether dark epochs are counted per entry or per contributor, and whether the count ever resets, are OPEN (owner). *(client)* (spec §51.1 item 3, §50.2; `UnbLaunch.penalty`, `UnbLaunch.penalty_pos`, `UnbLaunch.penalty_le`)
+*Note:* R7.11 previously recorded an `unanswered` line and took a dark entry off client rankings a set lag later, read from receipts on chain (`liveness.detection_lag`, Annex B).
 
-**R7.13** Silence cannot be proved, so going dark never forfeits a bond. It costs the entry its picks, its fees and, through failed uses, its pass rate. *(client)* (spec §38.4, §51.1 item 3)
+**R7.12** *(client†)* On its `k`-th dark epoch, an entry steps off client rankings for `min(2^(k−1), P)` epochs up to `P` = {{liveness.penalty_cap}}, returning automatically afterward while callers route to the next-ranked candidate (whether dark counters track per entry or per contributor, and when they reset, are open).
 
-**R7.16** A default entry that stays dark loses the default. Each try that gets no body is a non-pass in its weighted pass rate (R5.16), so failures only lower that rate, and once it falls more than `δ` below a challenger's bound the challenger becomes the default under R5.17. *(client)* (spec §51.1 item 3; `UnbLaunch.failures_lower_rate`, `UnbLaunch.dark_incumbent_loses`, `UnbLaunch.dark_incumbent_eventually_loses`)
+**R7.13** *(client†)* Because network unreachability cannot be cryptographically distinguished from caller censorship, going dark never forfeits stake; it costs only lost picks, missed fees, and declining rank as callers fail or migrate (`rank.counted-stake`).
 
-*Informative.* With the one-epoch detection lag, an entry that stays dark is served for `downEpochs 1 30 = 5` of the first month's epochs and `downEpochs 1 365 = 15` of the year's (`UnbLaunch.downEpochs`, `UnbLaunch.downEpochs_le`, `UnbLaunch.down_month`, `UnbLaunch.down_year`). The lag is an input, not proved. In the serving simulation, before the liveness rule was added, the switch test alone took a median of about a month to move a dark default to a challenger at two entries per route; the liveness rule is what makes dark entries drop out at once (spec §51.2, modelled).
+**R7.17** *(client†)* Availability relies on competing entries, peer seeding, and automatic browser relearning: whenever all network entries for an intent fail or go dark, the caller's node walks the site in its own browser, completes the task, and lists the newly learned entry (R2.15).
 
-### 7.5 Redundancy
+**R7.9** *(client†)* Clients resolve domain listings via the hash table (R7.21), resolve body providers via contributor metadata and hash-table provider records (R7.18), query the lowest-latency peers first, step through ranked fallbacks on failure (R3.19), and fall back to browser relearning when none answers (R7.17).
 
-**R7.17** Redundancy comes from competing entries for the same route and from relearning. A route that falls back to the browser is relearned and listed again as a new entry (R2.15). Relearning is the product's own fallback, and the network's availability depends on it. *(client)* (spec §51.1 item 3, §51.2)
+### 7.4 Domain-keyed Kademlia hash table and eclipse defence
 
-*Informative.* A contributor going dark on its own entries, by attack, exit or failure, is bounded by competing entries and relearning. An attacker can stop serving only its own entries; that costs callers one epoch per offence, and then the ranking routes around it. With the liveness rule and relearning, the serving simulation served within a third of a percentage point of the superseded holder sets when nobody attacked, and served more calls than they did under a heavy attack (an attacker holding half of the original entries). Without relearning, between a sixth and nearly a third of calls went to the browser. All of this is modelled on assumed inputs, not measured (spec §51.2; `sim/serving-2026-10-28/`).
+**R7.21** *(client†)* Listings are indexed by registrable domain under `/unbrowse/site/<registrable domain>` (using the pinned Public Suffix List), following R7.18's TTL, refresh and rate limits. A searching client fetches signed listings from providers controlled by at least {{dht.listing_sources:n}} distinct ERC-8004 identities, verifies signatures and Merkle roots (R2.15), merges the union, and computes `rank.score` locally.
 
-### 7.6 Founder genesis seats
+**R7.23** *(client†)* Peer routing uses Kademlia (`/unbrowse/kad/1.0.0`) with bucket size and replication factor {{dht.k:n}}, {{dht.alpha:n}} concurrent queries per lookup across disjoint paths, client-only mode for light or NAT-unreachable nodes, and libp2p circuit relays plus hole punching for home networks.
 
-**R7.14** Removed (spec §51). There are no genesis seats; the builders allocation is in the supply chapter (R9.5).
+**R7.24** *(client†)* Returning nodes bootstrap from previously cached peers, falling back to dialling registered multiaddresses read directly from on-chain ERC-8004 metadata (R1.15) with zero reliance on central bootstrap servers.
 
-### 7.7 What secrecy does not promise
+**R7.25** *(client†)* Each node's Kademlia coordinate is `SHA-256(peer ID)`, constrained so its leading {{dht.position_bits:n}} bits equal `H(agentId ‖ registrationBlockHash ‖ i)` for node index `i <` {{dht.nodes_per_identity:n}}. Nodes mine a compliant peer key once at setup; targeting a specific domain's neighbourhood to eclipse its listings therefore requires roughly `2^16` paid on-chain identity registrations.
 
-**R7.15** The protocol does not promise secrecy. Encryption at rest is not a protocol rule. A paid fetch shows the body, and a payer can pass on a body it paid for, so what one leak shows is what one paid fetch shows. A copy is a later listing: it loses ties to the earliest listing (R2.18, R5.17) and has to work better to be picked. (spec §45.3, §51.3; whitepaper §10)
+**R7.26** *(client†)* Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an `agentId` whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for at most one epoch, `decide.match-plan-answers`). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.
 
-*Informative.* Under the superseded holder sets any three holders of a set could also rebuild a key and publish a body; that layer bought no real secrecy (spec §45, §51). The Lean seat model (`UnbSeats` in `formal/`) stays in the repository as history and no longer describes the design.
+**R7.27** *(client†)* Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an index node if one runs (R1.6, R3.7), and otherwise to local browser relearning (R7.17).
 
-### 7.8 Peer-to-peer storage
+**R7.28** *(client†)* Contributors delisting or repricing an entry SHOULD broadcast a signed advisory notice on gossipsub topic `/unbrowse/site/<registrable domain>/changes`; subscribed peers treat gossip strictly as a wakeup to re-verify on-chain state or check a signed withdrawal against the listing's wallet key, scoring peers via gossipsub rules.
 
-**R7.18** A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for {{serving.provider_record}} and refreshed every {{serving.provider_refresh}}; a node that shuts down publishes a signed goodbye that withdraws its records; a lookup returns at most {{serving.max_providers:n}} providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. *(client)* (spec §26, §52.1 item 1)
+**R7.29** *(client†)* Every node enforces strict per-peer resource bounds: token buckets cap listing queries ({{serving.listings_rate}}, `serving.listings_rate`), body fetches ({{serving.body_rate}}, `serving.body_rate`), and DHT streams ({{dht.query_rate}}, `dht.query_rate`), with unadmitted strangers sharing an aggregate pool ({{serving.strangers_rate}}, `serving.strangers_rate`) and excess requests rejected immediately rather than left hanging. Concurrent serving uses fixed worker slots ({{serving.slots}}, `serving.slots`) with a maximum queue wait of {{serving.slot_wait}} (`serving.slot_wait`), prioritising peers that paid for the most bodies in the past hour while reserving a dedicated slot for newcomers.
 
-**R7.19** A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. *(client)* (spec §52.1 item 2)
+### 7.5 Contract deployment verification and `unbrowse://` links
 
-**R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to {{liveness.penalty_cap}}. An entry is dark (R7.11) only when none of its providers serves it. A body proven to leak a credential (R6.15(b)) is taken down: clients stop fetching it, and seeders delete it and withdraw their provider records for it (R6.36). *(client)* (spec §52.1 item 4, §73.7 item 5)
+**R7.30** On startup, a node MUST verify its configured Settlement deployment directly against Arc bytecode, walking every linked contract address on chain and refusing settlement operations if runtime code (excluding immutables and compiler metadata) differs from the node's own audited build, while continuing local non-settlement operation.
 
-*Informative.* The network runs no infrastructure on the call path; Unbrowse's core infrastructure (R11.13) sits beside it and carries no call, body, listing or payment. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2, §70.1 item 9)
+**R7.31** Every contract in the deployment graph MUST cross-reference its sibling contracts reciprocally; matching bytecode behind mismatched cross-references MUST be rejected.
 
-### 7.9 Finding peers and sites
+*Note:* Earlier bytecode checks for zero-knowledge leak verifiers (`fraud.proof_system`) and fixed bond timers retired with `fraud.none` and `bond.none`.
 
-**R7.21** Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, MAY publish a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least {{dht.listing_sources:n}} of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). *(client)* (spec §53.1 items 2 and 3)
+**R7.32** Deep links follow `unbrowse://<site>` (all listings for an ASCII domain) and `unbrowse://<site>/<entry>` (one credited entry ID, R2.18); links carrying ports, credentials, query strings or fragments MUST be rejected.
 
-**R7.22** A peer is a node, not a wallet. One identity MAY run up to {{dht.nodes_per_identity:n}} nodes, each with its own peer ID, position, routing table and connections, all listed in the identity's metadata (R1.15). They share the identity's reputation, bond and payouts, and any of them MAY serve the identity's entries (R7.1). *(client)* (spec §53.1 item 1)
-
-**R7.23** The hash table is Kademlia under the protocol name `/unbrowse/kad/1.0.0`, with bucket size and replication {{dht.k:n}} and {{dht.alpha:n}} queries in flight per lookup. Lookups run over disjoint paths. A node in light mode, or one that cannot be reached from outside, runs the table in client mode: it queries, stores no records and answers no queries. Nodes behind home routers are reached through circuit relays and hole punching. *(client)* (spec §53.1 items 7 and 8)
-
-**R7.24** A node joins by dialling the peers it saved when it last ran. Only when none answers does it read the identities' metadata on chain (R1.15) and dial registered nodes from it; there is no bootstrap list. After the first contact it looks up its own position, and each reply and each inbound query names more peers. *(client)* (spec §53.1 item 4)
-
-**R7.25** A node's position in the table is `SHA-256(peer ID)`. Its first {{dht.position_bits:n}} bits MUST equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below {{dht.nodes_per_identity:n}} and the block is the one that registered the identity. A node grinds its key once to meet this. Aiming a position at a chosen key then takes new identity registrations, each a paid write, and moving a node's position takes a new identity. *(client)* (spec §53.1 item 5)
-
-**R7.26** A peer enters a routing table, and its provider records are kept, only if its handshake proves it holds the key behind its peer ID, it names its `agentId`, that identity's metadata lists the peer ID (R1.15), and its position meets R7.25. A node caches the result for an epoch. A peer that fails MAY still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond. *(client)* (spec §53.1 item 6)
-
-**R7.27** The table gives hints. A seeker that finds no provider for a site, or no listing that checks, falls back to an index node (R3.7) and then to the browser, which relearns the route (R7.17). *(client)* (spec §53.2)
-
-*Informative.* BitTorrent's DHT has no search either: a client looks up an exact key, the infohash, and the table returns the peers holding it. The site plays the infohash here, because an agent almost always names the site it wants, and ranking by meaning runs on the seeker's own node over one site's listings. No node holds the whole map, so storage grows with what a node holds and uses. R7.25 is BitTorrent's `BEP 42`, which binds a node's ID to its IP address, with the identity's registration in place of the address: without it, a peer ID costs nothing and grinding tens of thousands of keys, seconds of work, puts one among the closest peers to any site's key, where it can hide that site's providers. (spec §53)
-
-### 7.10 Change notices and serving budgets
-
-**R7.28** A contributor's node that delists or reprices an entry SHOULD publish a change notice, signed by its key, on the gossip topic of the entry's site, `/unbrowse/site/<registrable domain>/changes`, once the change is on chain. A node that keeps a copy of an entry's body, holds it, or lists routes for its site subscribes to that topic. A notice is advisory: on one that names an entry it keeps or holds, a node reads the chain again for that entry and acts on what the chain says, and a notice never changes anything on its own. A delist the chain can't show yet, of an entry no claim has credited, carries the contributor's signed withdrawal, and a node drops its copy only if that signature recovers to the listing's signer. A node reads and forwards only notices signed by their source, made within minutes of its clock, from a source admitted under R7.26, and scores the topic's peers with gossipsub's peer scoring. *(client)* (spec §82)
-
-*Informative.* Why a peer follows R7.28. A contributor that publishes notices stops serving and being paid for a copy it delisted sooner. A keeper that listens stops serving a delisted body, which would fail or be refused, and takes a new price at once. A node that ignores notices loses nothing the chain doesn't already tell it within its next read, so mixed versions stay safe: the chain is the truth, and a notice only makes a node read it sooner.
-
-**R7.29** What a node does for its peers is bounded per peer. Each peer has a token bucket for the listings it asks for ({{serving.listings_rate}}, `serving.listings_rate`), the bodies it asks for ({{serving.body_rate}}, `serving.body_rate`) and the hash-table streams it opens ({{dht.query_rate}}, `dht.query_rate`). Peers that failed admission share one more bucket per protocol on top of their own ({{serving.strangers_rate}}, `serving.strangers_rate`). A peer past its budget is refused at once with a reason, never left to time out. Listings and bodies are each answered in a fixed number of slots ({{serving.slots}}, `serving.slots`); an ask waits at most {{serving.slot_wait}} (`serving.slot_wait`) for one and is then refused. A free slot goes to the waiting peer that paid this node for the most bodies within the hour, and the newcomer's slot to a waiting peer that hasn't paid, in turn. *(client)* (spec §82)
-
-*Informative.* Why a peer follows R7.29. The budgets protect the node that applies them: without them one peer, or many keys made for free, could take every answer it can make. A refusal at once lets the asker try another provider. Ranking slots by payment, as BitTorrent unchokes peers that reciprocate, serves first the peers that pay, and the newcomer's slot lets a new payer start. A node that sets other budgets changes what it serves and binds no other node.
+**R7.33** Opening an `unbrowse://` link MUST be strictly read-only: it inspects and displays verified metadata (R2.15) and MUST NEVER trigger an HTTP call, spend USDC or touch stored sessions.

@@ -1,55 +1,54 @@
 # Routes and the map
 
-> **In 30 seconds:** A route is a content-addressed JSON recipe (method, URL template, headers, setup chain, and input holes) identified by the cryptographic hash of its exact bytes. Nobody hosts a central directory: nodes announce and fetch recipes peer to peer over a Kademlia distributed hash table (like BitTorrent), while hourly Merkle roots on Arc prove who listed first.
+> **In 30 seconds:** A route is a declarative, content-addressed JSON recipe (HTTP method, URL template, header shapes, setup chain and typed input holes) named by the cryptographic hash of its exact bytes. Nobody runs a central directory server: peers advertise and seed recipes over a Kademlia distributed hash table like BitTorrent, while Merkle roots on Arc establish who published each recipe first.
 
 ---
 
-## Inside a route recipe
+## What sits inside a route recipe
 
-A route contains everything needed to replay a website's internal API call without a browser:
+A route packages everything required to replay a website's internal API request without opening a browser:
 
-| Field | Example / Meaning |
+| Field | Example / Purpose |
 | --- | --- |
 | **Method & URL template** | `GET https://api.example.com/v1/search?q={query}&limit={limit}` |
-| **Headers & body shape** | Expected `Accept`, `Content-Type`, and structured payload template |
-| **Setup chain** | Prerequisite calls that mint a CSRF token or session cookie before the main request |
-| **Vault placeholders** | `{{session:example.com}}` — filled locally from your Keychain at call time, **never** stored in the shared recipe |
-| **Content hash (`cid`)** | Canonical hash of the exact recipe bytes (`R2.5`) signed by the contributor's wallet |
+| **Headers & payload schema** | Required `Accept` / `Content-Type` headers, request body template and strict JSON output schema |
+| **Setup chain** | Prerequisite requests or sandboxed script derivations that mint CSRF tokens or nonces |
+| **Vault placeholders** | `{{session:example.com}}`: filled locally from your OS Keychain at call time, **never** embedded in the shared recipe |
+| **Content hash (`cid`)** | Canonical byte digest (`R2.5`) signed by the contributor's wallet |
 
-By default, your node lists a learned route after it passes on **3 different days** or **5 times** (configurable via `share_routes` in Settings). You can keep any route or site private with one click.
+Once your node joins the peer network, it lists proven routes automatically after they pass across **3 distinct days** or **5 runs** (configurable via `share_routes` in [Node settings](../reference/node-settings.md); any route or domain can be kept private in one click).
 
 ---
 
-## Torrent-style serving, on-chain credit
+## BitTorrent-style seeding with on-chain credit
 
-Why doesn't Unbrowse host the route registry on a central server? Because whoever hosts the directory can censor sites, log every agent's query, or raise rents once builders depend on it.
-
-Instead, Unbrowse separates **finding & serving bytes** (off-chain P2P) from **proving credit & paying fees** (on-chain):
+Hosting a central API directory would let its operator censor domains, log every agent's queries, or raise fees once builders depend on it. Unbrowse avoids central hosting by separating **off-chain byte transport** from **on-chain credit and settlement**:
 
 ```mermaid
 flowchart LR
   subgraph OFF["Off-chain P2P (0 gas)"]
-    L["Builder signs listing<br/>(route + recipe hash + price)"] --> DHT["Kademlia DHT<br/>keyed by site & recipe hash"]
-    L --> RP["Root poster batches leaves"]
-    DHT --> SEED["Any node that paid for the recipe<br/>can seed the bytes (earns 5%)"]
+    L["Lister signs listing<br/>(route ID + byte hash + USDC price)"] --> DHT["Kademlia DHT<br/>keyed by domain & content hash"]
+    L --> RP["Lister's node batches leaves<br/>and posts the root"]
+    DHT --> SEED["Any peer that paid for the recipe<br/>seeds the cached bytes"]
   end
   subgraph ON["On Arc (Settlement)"]
-    RP -- "1 Merkle root / hr" --> ROOT["Listings contract<br/>earliest root gets builder credit"]
-    SEED -- "Claim voucher line" --> PAY["Payment follows the signed listing:<br/>55% route · 30% site · 5% seeder · 5% burn · 5% dev"]
+    RP -- "Merkle root" --> ROOT["Listings contract<br/>earliest root locks first-publisher credit"]
+    SEED -- "Submit voucher line" --> PAY["Payment follows the signed listing:<br/>65% route coin · 30% site · 5% burn"]
   end
 ```
 
-1. **Named by hash:** Every recipe is addressed by the hash of its exact canonical bytes. When your node fetches a recipe from any peer, it checks the hash before using or paying for it.
-2. **Seeded like BitTorrent:** Any node that has paid for a recipe can re-serve ("seed") it to future callers and earn the **5% serving share**. Even if half the original builders go offline, `99.0%` of calls still succeed in simulation.
-3. **Payment follows the listing, not the server:** A seeder cannot steal the builder's 55% share or alter a single byte of the recipe, because the settlement contract pays the contributor named in the earliest on-chain Merkle root for that recipe hash.
+1. **Tamper-proof by hash:** Every recipe body is named by the hash of its exact canonical bytes. Before paying for or running a downloaded body, your node hashes the bytes locally and drops any peer serving a mismatch.
+2. **Seeded by users who opt in:** A full node that paid for a recipe caches it and seeds it once its owner allows, keeping popular routes reachable while their author is offline. Because hash verification prevents tampering, seeders need zero bond and take zero serving fee cut, earning instead through any coins they hold staked on routes they use.
+3. **Credit follows the earliest Merkle root:** Whichever on-chain root commits to a body's hash first establishes its credited lister (entitled to launch the entry's coin, receive half of a confirming bounty, or collect the 65% route share before a coin launches).
+4. **One coin per byte-exact body:** Re-uploading identical bytes maps to the existing entry and coin; publishing an updated recipe after a site change creates a new hash with its own coin that competes on rank.
 
 ---
 
-## What happens when you call a route you don't have
+## What happens when your agent needs an unfamiliar site
 
-1. **Free lookup:** Your node queries the DHT for the target site, collects signed listings from at least two independent identities, and ranks them locally.
-2. **Fetch & verify hash:** It requests the recipe from a peer and verifies that the bytes match the listing's hash.
-3. **Run & check in code:** It executes the HTTP call against the website and checks the response in code (HTTP status, bound host, JSON schema, non-empty result).
-4. **Pay on pass (or fall back for free):** If the call passes, your node signs the receipt line into its running voucher and caches the recipe forever (`$0` on every future call to that version). If it fails, the call is free (within the 25% free-failure cap) and your node tries the next entry or falls back to its browser.
+1. **Free DHT lookup:** Your node queries the hash table under the target domain, gathers signed listings from at least two distinct `ERC-8004` identities, verifies their root proofs, and ranks them locally by `√(Q · M)`.
+2. **Fetch & hash check:** It exchanges a signed off-chain USDC voucher for the top candidate's bytes and verifies the content hash.
+3. **Direct execution & code check:** It fires the HTTP request straight from your machine to the website and validates status, bound host, JSON schema and non-empty fields in code.
+4. **Settle on pass, or fall back for free:** If the call passes, your node signs the passed line into its running voucher (buying and staking the route's coin for you on settlement) and caches the recipe for **$0** local reuse from then on. If it fails, you pay **$0** and your node steps to the next candidate or walks the page in its own browser.
 
 Next: [Search and ranking](search-and-ranking.md).

@@ -1,8 +1,10 @@
 # Unbrowse economy calculator: report
 
-> **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
+> **Historical.** This report models the design before route coins (the entry bond, the route pool, bounty shares and the 55/30/5/5/5 split), with protocol numbers from `calc/protocol-before-route-coins.toml`. The current design is in `protocol/spec/`; its evidence is the Quint spec in unbrowse-core (`unbrowse-settlement/spec/coins/`). Verdicts that turn on the split, the bond, the route pool, bounties or forfeits do not carry over.
+>
+> Within that design, the models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-05 from commit f2b2cd3 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-11 from commit 3e96fcf with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -358,7 +360,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 | comparables, central | $2,864 | 0.35x | 1.41x | 10% |
 | comparables, low | $31.12 | 0.17x | 0.01x | 9% |
 | comparables + a 5x step from month 18 | $15,488 | 0.35x | 4.29x | 12% |
-| comparables, high | $2,257,710 | 0.86x | 2120.34x | 7% |
+| comparables, high | $2,257,710 | 0.86x | 2120.33x | 7% |
 | old curve: flat 6 months, then +25% a month | $240,139 | 0.22x | 81.38x | 12% |
 
 **Verdict at defaults: holds.**
@@ -1499,7 +1501,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `ring.register_usd` = 0.006 (§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write))
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
@@ -1704,7 +1706,7 @@ Source: chat 26 Oct
 - `attack.never_paid_gain_usd` = 20 (assumption: what fraud on a never-paid route is worth to its author)
 - `attack.p_detect` = 0.5 (assumption: chance fraud is proven and the bond burned)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `identity.personhood_usd` = 5.0 (assumption: grey-market price of one verified person)
 - `pledge.deposit_usd` = 5.0 (§12: $5 eligibility deposit for trial credits)
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
@@ -2004,7 +2006,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Assumptions.**
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `pledge.deposit_usd` = 5.0 (§12: $5 eligibility deposit for trial credits)
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
@@ -2082,13 +2084,13 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 ### S5. Free-riding by fail-marking under the earned refund right
 
-**History.** the earned refund right, replaced by the free-failure cap (spec §70.1).
+**History.** the earned refund right, replaced by the free-failure cap (spec §70.1), which decide.failed-fetch-always-free (12 Nov 2026) removed: no failed line is charged, counted or capped. Figures below describe the retired rule; under the current rule a payer that signs every fetch failed copies every body for nothing, unbounded on chain.
 
 **Question.** Fresh ids now pay on fetch. Can a copier still take the map cheaply?
 
 **Assumptions.**
-- `refund.max_fail_rate` = 0.25 (Annex B / A23)
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.max_fail_rate` = 0.25 (Annex B / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
 - `gas.lines_per_claim` = 10000 (assumption: red team S3 batch size (attacker's choice))
@@ -2330,13 +2332,13 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E4. Payers marking uses failed, under the earned refund right
 
-**History.** the earned refund right, replaced by the free-failure cap (spec §70.1).
+**History.** the earned refund right, replaced by the free-failure cap (spec §70.1), which decide.failed-fetch-always-free (12 Nov 2026) removed: no failed line is charged, counted or capped. Figures below describe the retired rule; under the current rule a payer that signs every fetch failed copies every body for nothing, unbounded on chain.
 
 **Question.** How many honest payers lose the right, and what can a cheater avoid?
 
 **Assumptions.**
-- `refund.max_fail_rate` = 0.25 (Annex B / A23)
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.max_fail_rate` = 0.25 (Annex B / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 
 **Metric.** share of fees a payer with the right can avoid. **Pass threshold:** <= 25% (Lean bound, A23).
@@ -2357,7 +2359,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md; Lean refund_avoidance_
 **Question.** Does stepping withholders off the ring keep routes alive, and what does re-entry cost a seat attacker?
 
 **Assumptions.**
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `seats.evict_max_epochs` = 32 (Annex B withholding holders)
 
 **Metric.** routes dead on day 30, 30% withholding, EVICT rule. **Pass threshold:** 0%.
@@ -2812,8 +2814,8 @@ Source: memory-index Unbrowse 798fb3b73449 22-24 Oct; formal/knobs (untracked, a
 **Question.** Draft 51's boundaries (refund right, key-share seat) need a payer record of 20 paid lines on 3 sites over 2 epochs. What does a record cost if the lines are paid to yourself?
 
 **Assumptions.**
-- `refund.min_lines` = 20 (Annex B refund right / A23)
-- `refund.min_sites` = 3 (Annex B / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_sites` = 3 (Annex B / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `identity.domain_usd_year` = 10.0 (assumption: cost of one domain a year)
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
@@ -2840,7 +2842,7 @@ Source: calculator sweep, 26 Oct
 **Assumptions.**
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
-- `refund.max_fail_rate` = 0.25 (Annex B / A23)
+- `refund51.max_fail_rate` = 0.25 (Annex B / A23)
 
 **Metric.** holder share under the chosen split. **Pass threshold:** > 0.
 
@@ -2951,7 +2953,7 @@ Source: Annex B 'Dollar anchors'; red team row 24
 - `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held (attacker's choice))
 - `attack.attack_price_impact` = 0.1 (assumption: a public attack knocks 10% off UNB)
 - `seats.target_cost_usd` = 10000 (Lewis 26 Oct: capture must cost > $10k at launch depth)
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
 - Committee draw: an attacker with share p of seat stake holds >= 3 of 5 with P(Bin(5, p) >= 3); without replacement over equal operators at the 2% cap it is hypergeometric (shown; same answer at 50 operators).
@@ -3512,7 +3514,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 - `grant.p_vest_farmer` = 0.9 (assumption: a farmer meets the vest condition (self-paid records satisfy it, N1))
 - `pledge.deposit_usd` = 5.0 (§12: $5 eligibility deposit for trial credits)
 - `identity.personhood_usd` = 5.0 (assumption: grey-market price of one verified person)
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 
 **Metric.** farmer profit per identity at grant.usd, self-paid record. **Pass threshold:** < 0.
@@ -4227,7 +4229,7 @@ Source: Lewis flywheel brief, 26 Oct
 - `seats.threshold` = 3 (Annex B key threshold 3 of 5)
 - `seats.holders` = 5 (Annex B)
 - `ring.register_usd` = 0.006 (§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write))
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
 - `identity.sponsored_writes` = 3 (Annex B)
@@ -4298,7 +4300,7 @@ Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004
 **Assumptions.**
 - `seats.threshold` = 3 (Annex B key threshold 3 of 5)
 - `ring.register_usd` = 0.006 (§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write))
-- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `refund51.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
 - `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)

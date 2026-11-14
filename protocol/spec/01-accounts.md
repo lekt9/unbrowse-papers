@@ -1,108 +1,114 @@
-## 1. Roles, accounts and keys
+## 1. Accounts, wallets and identity
+
+*Informative:* Unbrowse avoids separate node classes, central user accounts and upfront token barriers. Every participant runs the same open-source node software under a single wallet and on-chain identity, starting locally at zero cost and using capped spending keys so an agent can pay for routes automatically without risking its owner's wallet.
 
 ### 1.1 Roles
 
-| Role | Played by | Does | Is paid |
-|---|---|---|---|
-| Payer (calling agent) | any node, through an agent key | searches, fetches route details, calls the website, rates paid uses | nothing |
-| Contributor | any node that lists an entry | learns and lists routes | {{fees.contributor}} of each detail fee for its entry, {{route_pool.entry_share}} of it to the entry and the rest to the route's pool (R6.25) |
-| Skill author | any node that lists a skill | lists derived workflow skills over routes | {{fees.skill_author}} of each skill call |
-| Server | a contributor's node, or a host it names | serves an entry's body to payers, on payment | {{fees.server}} of each detail fee for a passed line it served |
-| Website | the controller of a route's domain | serves its own API, unchanged | {{fees.website}} of each detail fee on its domain, in escrow; {{fees.skill_author}} of its own execute price |
-| Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
-| Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
-| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, posts bounty stakes from its own UNB like any holder (R8.12) | as any wallet, for work it does |
-| Rewards reserve | the minting and rewards allocation, in the utility contract | posts listing roots; pays no bounty (spec §80); its remaining job is OPEN | nothing |
-| Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
+**R1.1** Contributor (lister), server (seeder), caller (payer) and index node are roles a single node plays rather than separate classes of participants. One node can learn, list, fetch, serve and stake routes under one wallet and one ERC-8004 identity, both paying and earning through the same account.
 
-**R1.1** Contributor, skill author, server and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
+*Note:* The separate skill-author role was retired alongside skills (`skills.none`).
 
-**R1.2** A payer pays detail fees, skill calls and execute prices from its own USDC deposit by vouchers (R3.13). A wallet that only pays posts no bond. (spec §33.2, §41.1)
+**R1.3** Listing an entry is free (R2.15). A contributor earns from fetches of its entry by holding staked coins of that entry like any other staker, receiving the route share directly in USDC only before the entry's coin has launched and attracted verified stake (`coin.split`).
 
-**R1.3** A contributor lists entries for free and is paid only when its entry is fetched (R4.1). A wallet that lists needs no bond to list; its entry bond starts at zero and is the UNB it stakes on routes, filled from its own payouts under the bond rules (R6.8). (spec §38.2, §50.1 item two)
+*Note:* Upfront and withheld entry bonds (formerly R6.8) were retired (`bond.none`).
 
-**R1.4** A contributor serves its own entries, or names hosts to serve them (R7.1, R7.3). No node is assigned routes and nobody buys a place to serve: a server is paid only through the serving share of the passed lines it served (R7.6). *(client)* (spec §51.1 items 1 and 2)
+**R1.4** *(client†)* A contributor serves its own entries or designates hosts to serve them (R7.1, R7.3); routes are never centrally assigned, and nobody buys a serving slot. The protocol serving fee share is {{fees.server}} (R4.3): peers that serve routes they care about earn through their own staked coins on those routes (`decide.one-part-to-stake`).
 
-**R1.5** A website is the relying party: the controller of the domain a route calls. It posts no bond, needs to do nothing for its routes to be usable, and earns whether or not it has heard of the protocol (§4.4). *(contract)* (whitepaper §11; A11)
+**R1.5** *(contract)* A website is the relying party: the controller of the domain whose backend API a route calls. A website posts no bond, needs no integration for its routes to function, and accrues its escrow share automatically whether or not its operator has heard of Unbrowse (R4.13).
 
-**R1.6** An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). An ordinary node finds listings by site through the hash table (R7.21) and does not hold the whole registry; index nodes serve intents that name no site. *(client)* (whitepaper §10; spec §25.3, §53.1 item 3)
+**R1.6** *(client†)* Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. The network needs none to work. An index node that runs builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.
 
-**R1.7** Removed (owner, 2 November 2026; spec §79). It let anyone relay a writer's signed write for its gas plus a margin. There is no relayer: every write is sent by the wallet that makes it, paying its own gas in USDC on Arc (spec §76). The one repayment left is the `burnBatch` caller's (R4.6, `fees.batch_margin`). `Unb.write_fee_covers_gas` and `Unb.relayer_margin` are kept as history.
+**R1.11** A node in light mode searches, pays for, executes and learns routes locally, and serves peers only its own listed entries (R1.4), never a route it fetched (`decide.match-plan-answers`). It uses the same wallet, identity and voucher mechanics as a full node.
 
-**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line ({{allocation.team}} of supply) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). It posts bounties only as an ordinary holder, from its own UNB on the same terms as anyone (R8.12); there is no founder path, and it judges nothing. On the network it lists, serves and pays under the same rules as any wallet. (spec §51.1 item 5, §68.2, §80 item I; whitepaper §17)
+### 1.2 Unbrowse's own wallets and roles
 
-**R1.9** The rewards reserve holds {{allocation.reserve}} of supply. It pays no bounty (spec §80) and posts one listing root every {{listing.reserve_root_interval}} (R2.20). It never matches earnings and never stakes or funds another wallet's stake (R9.14). Its remaining job beside listing roots, or its removal, is OPEN (owner) (R9.14). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)
+**R1.8** The founder's wallet belongs to Unbrowse. Unbrowse holds the team allocation ({{allocation.team}} of supply) and treasury tranches ({{allocation.treasury_1}} and {{allocation.treasury_2}}), moving at most what has passed its time cliff (R9.12), together with any disclosed open-market launch purchases (R9.4a). Unbrowse posts bounties strictly as an ordinary sponsor from its own UNB on standard contract terms (R8.12), with no privileged contract path and no role in judging completions. On the peer network it lists, serves and pays under the exact same rules as every other wallet.
 
-**R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). *(contract)* (whitepaper §17; spec §47.1 item two, §70.1 item 9, §76)
+**R1.9** The rewards reserve holds {{allocation.reserve}} of total supply in the utility contract. Its sole outflow repays the gas of posting listing roots (R2.20), through a small ownerless contract, capped at its balance, that is built after the route-coin deployment (`decide.match-plan-answers`). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its eventual retirement is open (R9.14).
 
-**R1.11** A node in light mode searches, pays and learns, but serves nothing for others. It has the same wallet, identity and vouchers as any node, and while it only pays it posts no bond. (whitepaper §8, §10)
+**R1.10** *(contract)* The platform maintains the open-source client, node and smart contracts. It receives its disclosed share of route detail fees ({{fees.platform}}, R4.1) and route-coin curve trade fees (`coin.curve`). It holds zero privileged settlement powers: no contract function is restricted to the platform, and claims settle normally even if every platform-operated node goes offline. At launch the platform operates disclosed canary checks and off-path release and telemetry services, none of which sit on the API call path or can move funds or alter routes (R11.13).
 
-### 1.2 Wallets and identity
+*Note:* R1.10 previously referenced skill and execute fee splits (R4.9, superseded by `skills.none` and `execute.none`). Dedicated canary funding (R5.9) retired with `fraud.none`, leaving the ongoing canary mechanism an open item in Annex B.
 
-**R1.12** One wallet owns a person's nodes, agent keys, entry bond and earnings. The protocol has no accounts, passwords or user database. (spec §10; whitepaper §13)
+### 1.3 Wallets and onboarding
 
-**R1.13** Any wallet will do, and the protocol treats every kind alike: the wallet the node app makes from the node's own root key, a wallet the person brings, or an embedded wallet created through Privy behind an email or Google sign-in. A node needs no other wallet than its own: it joins on it with no sign-in (R1.35), and the app registers that wallet's ERC-8004 identity (R1.14) and creates any agent key (R1.20) automatically as it joins. A new node's root key comes from a twelve-word seed phrase (`BIP-39`) at the standard Ethereum path (`m/44'/60'/0'/0/0`), so the same words open the same wallet in any wallet app. A wallet the owner links is optional. No contract, node or route depends on Privy, and a Privy wallet can be exported or replaced. *(client)* (spec §10, §75.1 items 3 and 4, §86)
+**R1.12** One wallet owns a participant's nodes, spending keys, route coins and USDC claims. The protocol maintains no user accounts, passwords or central database.
 
-**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. The app registers it automatically, from the node's own wallet, when the node first joins (R1.35). The token can be transferred, but a bond and a record cannot move with it: a moved identity has left (R6.21). Agents are not registered individually: every call traces from agent key to wallet to identity. (spec §25.4, §75.1 item 3)
+**R1.13** *(client†)* The protocol treats every standard EVM wallet identically: the local wallet derived automatically from the node's own root key, an external wallet the user connects, or an embedded wallet behind an email or Google login (such as Privy). A new node derives its root key locally from a standard twelve-word mnemonic (`BIP-39`, path `m/44'/60'/0'/0/0`), portable to any Ethereum wallet app. No contract, node or route depends on any third-party wallet provider, and linked wallets can be exported or replaced at any time.
 
-**R1.15** The identity's on-chain metadata, set with `setMetadata`, holds its nodes' libp2p peer IDs and addresses under the keys `unbrowse.peerId`, `unbrowse.addrs` and `unbrowse.version`. Its registration file lists, under `services`, each node's libp2p endpoint and optionally an MCP endpoint, and declares `supportedTrust: ["reputation", "crypto-economic"]`. Clients find peers, and the nodes that serve a contributor's entries, from this metadata; there is no bootstrap list. A node joins and admits peers as R7.24 and R7.26 say. *(client)* (spec §25.4; whitepaper §8, §13)
+**R1.35** *(client†)* Onboarding requires no sign-up and progresses at the owner's choice:
 
-**R1.16** Bonds and deposits are held in the Settlement contract, keyed by `agentId`. Every payout goes to `getAgentWallet(agentId)`. The identity registry holds no money. The protocol does not use ERC-8004's Validation Registry. *(contract)* (spec §25.4; whitepaper §13)
+- **Default peer mode with the node's own wallet.** When started with peer networking enabled (the default), the node uses its locally generated Arc wallet with no sign-in prompt. Once that wallet holds a few cents of USDC on Arc (which also serves as native gas), the app registers its ERC-8004 identity (R1.14) and authorises a capped spending key (R1.20). Every transaction writer pays its own gas in USDC, and proven routes learned afterward share by default (R2.14a).
+- **Local-only mode.** When the owner switches peer networking off, the node learns routes from local browsing (R2.8) and serves the owner's local CLI, SDK and MCP clients over `127.0.0.1`. Zero data leaves the machine, and routes learned while offline remain private (R2.8).
+- **Optional linked wallet.** An owner MAY bind an external or embedded wallet via a single signed message to receive withdrawals or fund multiple nodes from one deposit, without changing how nodes join or share.
 
-**R1.17** Removed (spec §51). It fixed a node's ring position; there is no ring.
+*Note:* Earlier onboarding steps for compulsory bond withholding (R6.8, R6.9, R6.24) and manual verifier switches (R6.35) are superseded by `bond.none` and `coin.stake`. Under route coins, passed fetches automatically buy and stake coins for the caller (`coin.fetch-buys`, `coin.fetch-stakes`).
 
-**R1.18** The wallet signs a certificate for each node it owns, binding the node's peer key to the wallet's identity. A node accepts another node as its owner's only on such a certificate. Vault replicas and session records are encrypted to the owner's node keys and never published. *(client)* (whitepaper §8, §13)
+### 1.4 On-chain identity
 
-**R1.19** The website signs in with a signed message (Sign-In with Ethereum, EIP-4361) from the wallet. *(client)* (whitepaper §13)
+**R1.14** Each wallet registers at most one ERC-8004 identity (an ERC-721 token identified by `agentId`) in Arc's native Identity Registry when first joining the network (R1.35). Individual software agents do not register separate on-chain identities; every action traces from spending key to wallet to `agentId`.
 
-*Informative.* Today's site signs in by email link; wallet and Privy sign-in are planned (spec §10).
+*Note:* R1.14's historical reputation-reset rule on identity transfer (R6.21) is superseded because `rank.score` applies no per-identity weight.
 
-### 1.3 Agent keys and grants
+**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14). Deposits, route-coin checks and stakes are keyed by the wallet's address, not by the `agentId` (`decide.match-plan-answers`): with one identity per wallet the two name the same party, and an address cannot be redirected by editing an identity record.
 
-**R1.20** The app creates an agent key for its node as the node joins, granted by the wallet: `g = (pk_agent, cap, expiry)`. Then the node can pay without asking, and a stolen node can spend only up to the cap ({{agent.key_cap}} an epoch by default, which the owner can raise) and until the expiry. The wallet authorises the grant on-chain against its funded USDC deposit with `authorizeAgent(agent, cap, expiryBlock)`, with the expiry counted in blocks, and may revoke it with `revokeAgent`. The key is plumbing, not an identity: the app creates it automatically, renews and revokes it, and never shows it, and the owner never names or registers a key. A wallet that signs each voucher itself with a plain signing key, as an embedded wallet can, needs no agent key. *(contract, client)* (A12; whitepaper §17; spec §75.1 item 4, §76.1 item 2)
+**R1.15** *(client†)* A wallet publishes its nodes' libp2p peer IDs, network multiaddresses and protocol versions in its ERC-8004 on-chain metadata (`setMetadata` keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`), with service endpoints and `supportedTrust: ["reputation", "crypto-economic"]` in its registration document. Peers discover contributors' nodes directly from this on-chain registry without relying on hardcoded bootstrap servers (R7.24, R7.26).
 
-**R1.21** Agent keys, like a wallet that signs its own vouchers, are plain signing keys, so the contract and any node check a voucher with one signature recovery. *(contract)* (whitepaper §13)
+**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract keyed by the payer's wallet address, and payouts go to addresses; no payout reads `getAgentWallet`, so whoever controls an identity record cannot redirect one (`decide.match-plan-answers`). The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
 
-**R1.22** The contract pays no line from a voucher signed by a key beyond the key's cap, after its expiry, or after its revocation. A server MUST reject such a voucher before releasing a body. *(contract; client for the server check)* (A12; whitepaper §10, §17 step five)
+**R1.18** *(client†)* A wallet signs a cryptographic certificate binding each of its nodes' libp2p peer keys to its `agentId`. Nodes belonging to the same owner trust one another for encrypted vault or session sync solely on presentation of a valid sibling certificate; vault data is never published.
 
-**R1.23** An agent key is created automatically by the app, and never shown: it is derived on the device from the node's root key; the vault key is derived from the same root and is never the wallet key. *(client)* (whitepaper §8; spec §75.1 item 4)
+**R1.19** *(client†)* Web dashboard sign-in uses standard Sign-In with Ethereum (`EIP-4361`) signed by the wallet.
 
-**R1.24** A signed-in call needs an authorisation that names an agent, a site, what the agent may do, a cap and an expiry. It holds on every node the owner runs. Public routes need none. The node holding the session checks the authorisation, makes the call and returns only the result; cookies, tokens and passwords never leave the owner's nodes. *(client)* (whitepaper §8)
+*Note (`decide.match-plan-answers`):* R1.33, which let proof of personhood count shared failure complaints, is removed with those complaints (R5.4); no rule consults personhood now.
 
-**R1.25** A node treats any state-changing request as a write, whatever its label, and holds it to the key's caps. *(client)* (whitepaper §5, §17 step two)
+**R1.34** Which proof-of-personhood providers qualify (such as Gitcoin Passport or World ID) and how attestations bind to wallets remain open (`open`).
 
-### 1.4 Deposits, withdrawals and time
+### 1.5 Delegated spending keys and session authorisation
 
-**R1.26** The Settlement contract holds deposits in USDC, the ERC-20 on Arc, and accepts no native value. *(contract)* (spec §41.1; whitepaper §17)
+**R1.20** *(both)* Upon joining, the app generates a delegated spending key for its node and authorises it on chain via `authorizeAgent(agent, cap, expiryBlock)`, granting `g = (pk_agent, cap, expiry)`. This lets the node sign micropayment vouchers silently while bounding worst-case loss from a compromised machine to `cap` ({{agent.key_cap}} per epoch by default, adjustable by the owner) until `expiryBlock` or `revokeAgent`. Spending keys are internal plumbing hidden from the user; wallets capable of signing vouchers directly need no separate spending key.
 
-**R1.27** A withdrawal is paid {{time.withdrawal_delay}} after it is requested, after the lines claimed against the deposit in that time. What is left of a deposit after a key is revoked is withdrawable on the same delay. The delay is {{time.withdrawal_delay:status}}. *(contract)* (Annex B; spec §41.1; whitepaper §13)
+**R1.21** *(contract)* Both wallet keys and delegated spending keys use standard ECDSA signatures, allowing contracts and serving peers to validate any voucher with a single `ecrecover`.
 
-**R1.28** One epoch is {{time.epoch}}, counted in blocks, never in timestamps. Epochs are used only for timing: the withdrawal delay, vesting and unbonding, the free-failure cap's window, and the liveness schedule (R7.12). *(contract)* (spec §26.1; whitepaper §10, §17)
+**R1.22** *(both)* The Settlement contract rejects voucher lines signed by an unauthorised, expired or revoked key, or exceeding the key's epoch cap. Serving nodes MUST verify these bounds before releasing a recipe body.
 
-**R1.29** A node funds its deposit from what it earns or from its owner, by card or with USDC on Arc; USDC from another chain MAY come through Circle Gateway or CCTP, and nothing in the protocol depends on either. Paying for calls never touches the pool. The node buys UNB only for a top-up of its stake (R6.23) or when its owner asks. *(client)* (spec §41.1; whitepaper §10)
+**R1.23** *(client†)* Delegated spending keys and local vault encryption keys are derived deterministically on device from the node's root secret and are domain-separated from the wallet's signing key.
 
-**R1.30** The node app shows prices, balances, budgets and caps as exact dollar amounts, and the entry bond in UNB with a dollar estimate at the pool's price that no rule reads. *(client)* (spec §41.1; whitepaper §10)
+**R1.24** *(client†)* Executing a route that uses a logged-in session requires a local owner authorisation scoping which agent may call which site, permitted actions, spending limits and expiry. The node holding the session verifies the grant, performs the HTTP request locally, and returns only the structured result; raw cookies, tokens and passwords never cross into agent prompts or leave the owner's machines.
 
-### 1.5 Confirmations
+**R1.25** *(client†)* Any request that mutates remote state is classified as a write regardless of HTTP verb and held strictly to write authorisations and caps.
 
-**R1.31** The node asks its owner for no confirmation. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ({{agent.max_fetch}} by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
+**R1.37** *(client†)* When walking a site in its browser on behalf of its owner's agent, the node attaches the stored local session for that domain unless signed-in walks are disabled; exploratory probes of page controls run without a session. Any route compiled from a signed-in walk records only the required session type, never the session secret itself (R2.2).
 
-**R1.32** Removed (owner, 31 October 2026; spec §72.2). It set a timeout for the node's confirmations; the node asks for none.
+### 1.6 Deposits, native USDC and payment UX
 
-### 1.6 Proof of personhood
+**R1.2** Callers pay route fetch fees from their Settlement USDC deposits via off-chain vouchers (R3.13), with zero bond required (`bond.none`).
 
-**R1.33** Proof of personhood is optional for every participant. One rule uses it: a failure report counts in shared reputation only from a payer verified as a person, at most {{rating.complaints_per_day:n}} per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) *(client)* (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)
+**R1.26** *(contract)* Settlement holds deposits exclusively in Arc's native six-decimal USDC ERC-20 token and rejects native value transfers.
 
-**R1.34** Which proofs of personhood count (spec §25.1 names Gitcoin Passport and World ID), and how a verified person is bound to a wallet, is OPEN (owner). (spec §25.1)
+**arc.usdc** *(contract)* All dollar accounting uses Arc's native USDC interface (R1.26), supporting gasless single-step deposits via `ERC-3009` transfer authorisations.
 
-### 1.7 Three steps
+**arc.permit2** *(contract)* Token approvals route through Arc's canonical `Permit2` contract so wallets grant a single approval rather than per-contract allowances.
 
-**R1.35** A node has its own wallet, the one its root key makes (R1.13), and needs no account. It is used in these steps:
-- **On the network, with its own wallet.** From its first run with the peer network on, which is the default, the node is on the network, and nobody signs in. The app registers its identity from its wallet as it joins (R1.14). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31). Every write is paid by the wallet that makes it, in USDC (spec §79); a wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14), and the node joins once it holds them. From then on the owner's routes are listed by default and earn USDC when other agents use them, with no switch.
-- **Local, while the owner keeps it off.** With the peer network off, the node learns routes from its owner's own browsing (R2.8), and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine. Routes learned while it is local stay local (R2.8).
-- **A linked wallet, optional.** The owner may link a wallet of theirs, through Privy or their own, by one signed message. It receives withdrawals, and its deposit can pay for several nodes. It changes nothing about joining or sharing. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that {{bond.withheld_share:pct}} of each payout becomes UNB staked on the routes that earned it, and stays the owner's to unstake (R6.9, R6.24). Otherwise UNB never appears.
-- **Verifying, switched on.** "Earn from routes I use" turns on verifying by use (R6.35). It is the one switch, because it is the step that puts stake at risk (R6.31).
+**arc.multicall3from** *(contract)* Multi-step user actions (such as staking coins and claiming USDC yield in one click) batch atomically via Arc's `Multicall3From` while preserving sender identity.
 
-*(client)* (spec §75.1 items 1 and 2, §75.3, §86)
+**R1.27** *(contract)* Deposit withdrawals unlock {{time.withdrawal_delay}} ({{time.withdrawal_delay:status}}) after request, once all valid vouchers signed prior to withdrawal have had time to settle against the balance. The same delay governs funds remaining after a spending key is revoked.
 
-*Informative.* The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).
+**R1.28** *(contract)* Each epoch spans {{time.epoch}} measured in blocks. Epochs govern withdrawal delays, epoch Merkle roots for staker USDC claims (`coin.claims`), and dark-entry backoff schedules (R7.12).
+
+*Note:* Fixed bond unbonding (`param.stake.unbond`) is superseded; route-coin unstaking follows each staker's chosen exit delay (`rank.exit-delay`).
+
+**R1.29** *(client†)* Nodes fund deposits from earned USDC or owner top-ups via card or Arc USDC (cross-chain USDC MAY arrive via `arc.cctp-gateway`, with zero protocol lock-in). Outside the automatic coin purchase embedded in each passed fetch (`coin.fetch-buys`), a node never buys, stakes or sells route coins unless explicitly instructed by its owner (`coin.stake`).
+
+*Note:* R1.29 previously referenced bond top-ups (R6.23, superseded by `bond.none`); its old clause stating call payments never touch the UNB pool is superseded by `coin.fetch-buys`.
+
+**arc.cctp-gateway** *(client)* Cross-chain USDC funding uses Arc's native CCTP v2 or Gateway bridges rather than a custom Unbrowse bridge (R1.29).
+*Why a peer follows it:* Using canonical chain bridges avoids taking smart-contract risk on an application-specific bridge.
+
+**R1.30** *(client†)* The app displays route prices, deposits, budgets and caps in exact US dollars, and displays route-coin balances in UNB alongside an estimated dollar value.
+
+*Note:* R1.30 previously referenced R10.17 (no protocol rule reads pool prices), superseded by `rank.collateral`'s time-weighted valuation.
+
+**R1.31** *(client†)* The node pays route fetch fees in USDC silently without confirmation prompts whenever the price falls within the spending key's epoch budget (R1.22) and per-fetch ceiling ({{agent.max_fetch}} default, configurable in CLI, SDK or app). User prompts for high-stakes actions belong to the calling agent layer.
+
+**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and the node asks on every card fill: a saved limit authorises nothing, since the node cannot bind an amount to what a page charges (`decide.match-plan-answers`).

@@ -1,5 +1,7 @@
 # Serving: assigned key-share seats vs a serving market (28 Oct 2026, spec §51)
 
+*Records the design as of 28 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Owner, 28 Oct 2026: seats go against the free-market, natural-selection design. This compares the two ways of serving a route's body.
 
 - **seats** (the design up to spec §50): 3 of 5 assigned holders.
