@@ -9,7 +9,7 @@
 #   4. the scenario tests: fixed sequences for a broken route, one big holder, a stayer, a price pump, a paid record
 #      against the median, the concentration bonus, a lister launching ahead of a bounty opted in or out, an open
 #      bounty holding the launch, and the fixes of 10 Nov 2026: a keeper's bounty on a mature route, wash calls against
-#      a rival and against a bounty, dust records, locked launch coins and a weightless stake, and (14 Nov 2026) users leaving a broken route on their own failed calls. The 22 `n_` scenarios run
+#      a rival and against a bounty, dust records, locked launch coins and a weightless stake, and (14 Nov 2026) users unstaking from a broken route on their own failed calls. The 22 `n_` scenarios run
 #      on six modules, coins_dev_buy among them: the node lists with a first buy by default (11 Nov 2026,
 #      `decide.dev-buy-default-on`), a client default that coins_dev_buy models;
 #   5. bond, slashing and griefing (11 Nov 2026): A (coins_current) against a lister's bond (B), a stake slash (C), and

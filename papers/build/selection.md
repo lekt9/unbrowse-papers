@@ -22,7 +22,7 @@ Understanding Unbrowse's ranking formula starts with noticing what a blockchain 
 
 Any selection rule that pretended the contract could count real-time HTTP pass rates across cached calls would be resting on an illusion. Instead, clients observe three tamper-evident on-chain facts:
 
-1. **Who verified an entry** via a real counterparty fetch, and whether they are still staked or have asked to leave.
+1. **Who verified an entry** via a real counterparty fetch, and whether they are still staked or have asked to unstake.
 2. **How many coins sit staked** behind the entry, and what exit delay each staker committed to.
 3. **What price the entry's coin commands** over time on its bonding curve or liquidity pool against UNB.
 
@@ -43,9 +43,9 @@ Only verified, actively working stake enters an entry's collateral score `Q`. Sp
 1. It is locked in the entry's staking contract.
 2. Its wallet has checked the entry via a real counterparty call.
 
-A failed fetch is free and pays nobody, so no failed line reaches the chain and nothing on chain can see a failure. A failure lowers `Q` through the caller's own exit instead. When a site changes and a user's kept copy and its refetch both fail the mechanical check, the user's node asks to unstake the coins it holds staked on the entry. Those coins leave `Q` the moment it asks, before anyone sells. The node gains by leaving: a broken route pays its stakers nothing, and the first out sells first. No bounty hunter has to submit an accusation, and a rival can only ever remove *its own* stake from `Q`.
+A failed fetch is free and pays nobody, so no failed line reaches the chain and nothing on chain can see a failure. A failure lowers `Q` through the caller's own unstake instead. When a site changes and a user's kept copy and its refetch both fail the mechanical check, the user's node asks to unstake the coins it holds staked on the entry. Those coins drop out of `Q` the moment it asks, before anyone sells. The node gains by unstaking: a broken route pays its stakers nothing, and the first out sells first. No bounty hunter has to submit an accusation, and a rival can only ever remove *its own* stake from `Q`.
 
-A node that does not leave keeps its own stake counting until its owner sells, which slows a broken route's fall by that node's share and moves no one else's money.
+A node that does not unstake keeps its own stake counting until its owner sells, which slows a broken route's fall by that node's share and moves no one else's money.
 
 ## 5. Valuing collateral conservatively
 
@@ -78,7 +78,7 @@ Unbrowse never repairs routes in place. When a website changes its backend schem
 
 First, callers hitting errors trigger failed refetches that strip their stake from the old entry's `Q` before anyone sells a coin, while $0 fee payouts prompt active holders to unstake and sell, pulling down `M`. Second, the first node whose fallbacks all miss walks the live page in its browser, learns the updated request, and lists the new byte hash with its own coin. Every caller that fetches this working replacement automatically buys and stakes its coin; because their calls pass, every bought coin counts immediately in `Q`.
 
-In our bounded Quint simulation, four callers leaving a broken route (`300` lister units) on their failed calls immediately knocked 27.7% off its rank with zero sales, and a replacement launched at `30` units (one-tenth of the broken lister's stake) overtook the broken entry on its fifth user fetch (Appendix A). When automatic staking of fetched coins was switched off, the replacement stalled after its first fetch: callers becoming verified stakers is what powers natural selection.
+In our bounded Quint simulation, four callers unstaking from a broken route (`300` lister units) on their failed calls immediately knocked 27.7% off its rank with zero sales, and a replacement launched at `30` units (one-tenth of the broken lister's stake) overtook the broken entry on its fifth user fetch (Appendix A). When automatic staking of fetched coins was switched off, the replacement stalled after its first fetch: callers becoming verified stakers is what powers natural selection.
 
 ## 8. Peer-to-peer serving, liveness and eclipse defence
 
@@ -131,7 +131,7 @@ Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). 
 |---|---|
 | Three additional callers fetch a working route | Rank climbs 9–11% per fetch (`845,985` to `1,117,598`) |
 | Quiet working route over 1–3 days | Rank stays flat (no artificial decay clock) |
-| Route breaks; 4 callers' nodes leave on failed fetches; nobody sells (`leave_report`) | Rank drops 27.7% immediately (`1,117,598` to `808,001`) |
+| Route breaks; 4 callers' nodes unstake on failed fetches; nobody sells (`unstake_report`) | Rank drops 27.7% immediately (`1,117,598` to `808,001`) |
 | Replacement launched at `30` (vs `300` lister) fetched by users | Climbs `0 → 385,748 → 513,435 → 624,034 → 725,730` (4 fetches), overtaking on 5th fetch (`822,101`) |
 | Identical break with fetched coins left unstaked | Broken route drops 8%; replacement stalls at `215,480` (1 fetch) and `228,651` (4 fetches) |
 | Same stake with 1-hour, 1-day, 1-week exit delay | Rank `411,719`, `845,985`, `1,061,496` |
@@ -161,7 +161,7 @@ Paid caller ratings (`R3.21`), pass-rate default switches (`rank.pick`), in-plac
 
 ## Appendix D. Normative specification mapping
 
-- **§2–§6:** `coin.exit-on-fail`, `decide.papers-issues-14nov`, `assume.pay-once`, `assume.failed-lines-free`, `assume.pass-rate-off-chain`, `assume.self-pay-never-counts`, `assume.check-once`, `R3.4`, `R3.12`, `R3.17`–`R3.21`, `R4.33`, `R5.16`–`R5.22`, `R6.12`, `R6.13`, `coin.check`, `coin.stake`, `coin.fetch-buys`, `coin.fetch-stakes`, `rank.counted-stake`, `rank.collateral`, `rank.twap-cap`, `rank.last-out`, `rank.exit-delay`, `rank.score`, `rank.pick`, `decide.coins-keep-91`, `decide.rank-cap-no-clock`, `decide.users-stake-no-weight`.
+- **§2–§6:** `coin.unstake-on-fail`, `decide.papers-issues-14nov`, `assume.pay-once`, `assume.failed-lines-free`, `assume.pass-rate-off-chain`, `assume.self-pay-never-counts`, `assume.check-once`, `R3.4`, `R3.12`, `R3.17`–`R3.21`, `R4.33`, `R5.16`–`R5.22`, `R6.12`, `R6.13`, `coin.check`, `coin.stake`, `coin.fetch-buys`, `coin.fetch-stakes`, `rank.counted-stake`, `rank.collateral`, `rank.twap-cap`, `rank.last-out`, `rank.exit-delay`, `rank.score`, `rank.pick`, `decide.coins-keep-91`, `decide.rank-cap-no-clock`, `decide.users-stake-no-weight`.
 - **§7–§9:** `route.replace`, `decide.no-repairs`, `decide.rank-collateral`, `decide.fetch-buys`, `assume.relearn`, `assume.hosts-recent-users`, `R7.1`, `R7.3`, `R7.6`, `R7.12`–`R7.26`, `R7.34`, `decide.no-server-bond`, `decide.seeding-natural`, `decide.one-part-to-stake`, `credential.never`, `decide.no-credential-leak`, `R2.27`–`R2.29`.
 - **§10–§12:** `fraud.none`, `coin.fetch-pays`, `coin.bounty-limit`, `attack.bounty-front-run`, `attack.near-copy-coin`, `attack.sell-into-fetch-buys`, `attack.insider-exit`, `attack.capital-copy`, `attack.coin-bought-rank`, `attack.stayer`, `decide.capital-copy-accepted`, `decide.scoped-endorsement-trial`, `quint.coins-rc`, `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.coin-switch-test`, `open.signed-in-route`, `decide.failed-fetch-always-free`, `open.coin-fraud`, `open.steefpls-review`.
 
