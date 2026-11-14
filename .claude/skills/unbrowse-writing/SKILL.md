@@ -173,3 +173,11 @@ When generating an animation of how Unbrowse or the network works, never draw a 
   3. **Keep body prose free of inline node-ID clutter:** `protocol/spec/*.md` carries bold node IDs (`**R4.1**`, `**coin.fetch-pays**`) on every normative rule. In `papers/*.md`, `arxiv/`, `docs/`, and `README.md`, write uninterrupted English prose and put graph/spec node mappings cleanly in a dedicated appendix table or reference note.
   4. **State trade-offs with nuance and scale model numbers for the reader:** Explain *why* each accepted cost is the flip side of a deliberate benefit (for example, a modified copy and a genuine replacement are indistinguishable on chain, so allowing permissionless fixes also allows well-capitalised copies). In body prose, express coarse Quint simulation outcomes as clear proportions or economic effects rather than bare model integers ("loses 14"), keeping raw unit tables in appendices.
   5. **Write connected, natural prose (`writing-shape` + `stop-slop`):** Ground every concept before leaning on it, vary sentence length naturally instead of chopping ideas into telegraphic fragments, never render `0%` fee rows as awkward prose ("paid 0%"), and keep zero em dashes (`—`) and zero AI contrast clichés ("not X, it's Y").
+
+## 19. A site is a story, and audit the facts before restyling them (Lewis, 6 Nov 2026)
+
+- **What was wrong:** I planned to run the launch film's plates on the website, then to present the site as a manual of parts. Lewis: "dont use this film use the same concept and coding style", then "update any outdated information and make it tell a story".
+- **Rule:** carry a style across surfaces by its concept and code, never its content. Each surface gets new pictures for its own job.
+- **Rule:** a site tells one story. Every chapter is trouble, what was done, what it costs, and the next trouble, which is also how the whitepaper is built.
+- **Rule:** before rewriting public copy, audit every claim against adopted spec sections, `params.toml` and the shipped product. Checking a package exists is not checking what it installs: `npm install -g unbrowse` is the hosted client, and the node isn't public. Label it.
+- **Owner calls, 6 Nov 2026:** 1000× only as "up to 1000×" with its reasoning beside it (it is unmeasured); the npm line stays, labelled; the trade tax is named at 4% as the pool's own fee (§97).
