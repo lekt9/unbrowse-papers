@@ -181,3 +181,15 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Rule:** a site tells one story. Every chapter is trouble, what was done, what it costs, and the next trouble, which is also how the whitepaper is built.
 - **Rule:** before rewriting public copy, audit every claim against adopted spec sections, `params.toml` and the shipped product. Checking a package exists is not checking what it installs: `npm install -g unbrowse` is the hosted client, and the node isn't public. Label it.
 - **Owner calls, 6 Nov 2026:** 1000× only as "up to 1000×" with its reasoning beside it (it is unmeasured); the npm line stays, labelled; the trade tax is named at 4% as the pool's own fee (§97).
+
+## 19. Public words for the economy: plain first, crypto term once in brackets (16 Nov 2026)
+
+- **What Lewis asked (16 Nov 2026):** public pages and docs must stop using coin terminology on readers who do not know crypto, while staying recognisable to crypto readers. The mechanism and the code do not change; only the words a reader sees.
+- **Why:** a developer who meets "route coins, staking, epochs, burns, bonding curve" on the Earn, Token or Docs pages reads a crypto scheme before reading the product, and does not install. The plain words describe the same economy in terms people already know: a stake in something you use, earnings in dollars, a price curve, a daily settlement.
+- **Rules:**
+  1. Use the word map in `plain-words.md` beside this file (landing copy: `docs/PLAIN_WORDS.md`). Core swaps: route coin -> **stake in the route** (route stake, stake units); holder/staker -> **stakeholder**; stake/unstake (verb) -> **lock/unlock**; exit delay -> **notice period**; bonding curve -> **price curve**; coin launch -> **the route's stake opens**; epoch -> **day / daily settlement**; market cap -> **market value**; counted stake (Q) -> **working stake**; burn -> **destroyed**; snipe tax -> **early-buyer fee**; limit-order bounty -> **bounty, a standing offer**; gas -> **network fee**; on chain -> **recorded on Arc**; voucher -> **signed receipt**.
+  2. On a page's first use of a mechanism, add the crypto term once in brackets: "a stake in the route (its route coin)". After that, the plain word only.
+  3. No investment words, ever: shares, dividend, invest, returns, yield, profit, APY. UNB is not an investment.
+  4. "token" meaning a model's tokens is plain English and stays. Commands, contract names, code identifiers, `protocol/spec/` and `protocol/params.toml` keep their names; describe them in plain words around them.
+  5. Tell the flywheel as a co-op: paying for a route that works makes you one of its stakeholders, stakeholders earn when the next agent pays, a broken route loses its rank and its earnings until a fix opens a fresh stake.
+  6. Check before shipping: in unbrowse-landing, `node scripts/check-plain-words.mjs [paths]` prints `PLAIN_WORDS_OK` when every crypto term on a public page sits in brackets.
