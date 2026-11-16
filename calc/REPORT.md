@@ -1012,7 +1012,7 @@ Source: calc/scurve.py (run, robust); deck memory 22 Oct 2026 (Ming Wu: early pr
 | Partner fleets (primary indexers) | their calls are real USDC; paying your own routes always loses (V6, UnbPool.wash_pool_never_free); the S-curve multiplier only on earned stake (V18); picks read results, not stake (R5.21); watch concentration (R11.14) |
 | Default web tool, more calls | serving budgets and rate limits (spec §82), agent keys under the wallet's caps |
 | Referrals | fund them only from Unbrowse's platform share on the referred wallet's paid use (off chain): a self-referral then returns at most 5% while paying yourself loses at least 10% (§4.7), so it never pays |
-| Not to use | token faucets, airdrops or subsidised calls (retired, spec §76; farmed: up to 66% of airdrops sold, incentive volume ran 10-100x real demand, COMPARABLES.md §9); FOMO marketing (V14: volatility, no gain in use); early multipliers open to all stakers (V12, V18: they pay snipers) |
+| Not to use | token faucets, airdrops or subsidised calls (retired, spec §76; the one exception is the owner's capped USDC sign-up grant, spec §106; farmed: up to 66% of airdrops sold, incentive volume ran 10-100x real demand, COMPARABLES.md §9); FOMO marketing (V14: volatility, no gain in use); early multipliers open to all stakers (V12, V18: they pay snipers) |
 
 **Verdict at defaults: holds with loops + steps + depth reaching $100k a month in month 28.**
 

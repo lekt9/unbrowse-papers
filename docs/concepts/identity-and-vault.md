@@ -16,8 +16,16 @@ flowchart LR
 | --- | --- | --- |
 | **Peer network (default)** | `npm i -g unbrowse` + a few cents of Arc USDC in the node's wallet | Scrubbed route templates (secrets stripped) and signed payment vouchers. |
 | **Local-only** | Toggle `peer_network` off in Settings | **Nothing.** All routes and calls stay on `127.0.0.1`. |
-| **Linked wallet (optional)** | One signature from your own or email-backed wallet | Nothing extra; directs withdrawals or shared funding. |
+| **Linked wallet (optional)** | One signature from your own or email-backed wallet. An account binds one wallet, never two | Nothing extra; directs withdrawals or shared funding. |
 | **Route coins** | Automatic on passed fetches; manual buys/sales strictly on your command | On-chain Settlement claim and stake entries. |
+
+---
+
+## Signing up on the site
+
+Signing up is optional and the node never needs it. If you do sign up with an email or Google, your account has one wallet: the embedded wallet behind that login, or the wallet your node derived, never both. Binding a second is refused, and the message names the wallet already bound.
+
+A new sign-up holds no USDC, so Unbrowse can pay a one-time grant of $0.10 in USDC to that wallet once Privy has verified the email. It pays once per email and once per wallet, only while the owner has switched it on, and never more than a daily cap the owner sets. It is real USDC you may spend on paid fetches or withdraw. It comes from Unbrowse's own treasury, not from UNB or the rewards reserve.
 
 ---
 

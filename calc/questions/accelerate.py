@@ -33,7 +33,7 @@ SECURITY = [
     ("Default web tool, more calls", "serving budgets and rate limits (spec §82), agent keys under the wallet's caps"),
     ("Referrals", "fund them only from Unbrowse's platform share on the referred wallet's paid use (off chain): a "
      "self-referral then returns at most 5% while paying yourself loses at least 10% (§4.7), so it never pays"),
-    ("Not to use", "token faucets, airdrops or subsidised calls (retired, spec §76; farmed: up to 66% of airdrops sold, "
+    ("Not to use", "token faucets, airdrops or subsidised calls (retired, spec §76; the one exception is the owner's capped USDC sign-up grant, spec §106; farmed: up to 66% of airdrops sold, "
      "incentive volume ran 10-100x real demand, COMPARABLES.md §9); FOMO marketing (V14: volatility, no gain in use); "
      "early multipliers open to all stakers (V12, V18: they pay snipers)"),
 ]

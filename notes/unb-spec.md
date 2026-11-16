@@ -3813,6 +3813,7 @@ The owner, 31 Oct 2026: "if they have to pay a bit already might as well not hel
 The owner: "remove the sponsor and faucet".
 
 1. **There is no sponsor and no faucet.** Every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7). R9.17 to R9.20 and the `onboarding.*` parameters are retired, along with R0.6's onboarding clause, R1.35's sponsored first writes, R11.3's sponsor, and R11.1's onboarding sponsor as core infrastructure. *(client)*
+   - *Amended by §106 (2026-11-16): the gas sponsor, the relayer and the faucet worker stay retired. A capped sign-up grant of USDC from the owner's own treasury is allowed.*
 2. **A wallet that only earns needs a few cents of USDC once,** for its identity registration. Its listings go through signed listings, reserve-posted roots (R2.20) and the claim that first shows them (`showAndClaim`), so listing itself needs no gas. Payers submit the claims that pay it. It withdraws with its own USDC. *(client)*
 3. **What core drops:**
    - the sponsor code and the link page's grant flow;
@@ -4330,3 +4331,25 @@ The owner decided two unbrowse-core issues, and both are built and merged there.
 **Built:** core #405, #508 and #509.
 
 **As rules:** R2.14, R4.20 and R4.21 amended; R4.25's note follows. No number changes. R1.28 already counts epochs in blocks; Arc testnet's 170,000 blocks an epoch (core #475, issue #199) is a deployment's measurement, not a parameter.
+
+## 106. A sign-up grant of 0.10 USDC, and one wallet per account (owner, 2026-11-16; decided; replaces §76 item 1's "no faucet"; amends R1.13, R1.35 and R9.16's note; adds R1.38 to R1.41; ticket UNB-159)
+
+The owner, 16 Nov 2026: "rewards users 0.1$ usdc for free calls if signed up. make sure its privy or their wallet generated no both". Asked whether the reward should be real USDC or call credit, given that fake sign-ups could drain it, he chose real USDC and accepted that risk.
+
+§76 removed the faucet because a payer already held USDC on Arc before its first write and the sponsor saved about $0.03 (friction audit, 31 Oct 2026). Both findings still hold for a node-only user. They do not hold for a person who signs up on the site with an email: that person holds no USDC, so the first paid fetch cannot start. The grant closes that gap, and nothing else in §76 comes back.
+
+1. **One wallet per account.** An account is a verified email on Unbrowse's sign-in. It is bound to exactly one wallet, either the embedded wallet behind the email or Google login (Privy) or the wallet its node derived, never both. Binding a second is refused, and the refusal names the wallet already bound. The protocol keeps no accounts (R1.12); this rule binds the sign-in service, and a node that never signs in is untouched. *(client)*
+2. **A grant of 0.10 USDC.** Once Privy has verified the email, the service pays the account's wallet 0.10 USDC on Arc. It is real USDC, the owner's choice over call credit, and the wallet may spend it on paid fetches or withdraw it. *(client)*
+3. **Once per verified email and once per wallet.** The service keeps one ledger row per canonical email hash and per wallet address, with the payout's transaction hash. A second sign-up with the same email or the same wallet receives nothing and is told why. *(client)*
+4. **A flag that starts off, and a daily cap the owner sets.** The grant is off until the owner turns it on. It pays nothing while the daily cap is not set, and nothing more on a day once the cap is spent. The cap counts every USDC the payout spends, gas included. *(client)*
+5. **Funded by the owner, outside the protocol.** The treasury is a wallet Unbrowse holds and the owner funds. The rewards reserve (R1.9, R9.16) does not fund it, it is not UNB, and no contract path carries it. The treasury's key lives only in the sign-in service's secret store. The gas sponsor, the relayer and the faucet worker stay retired. *(client)*
+
+**The most a fake-sign-up farm can drain.** A farm that controls any number of emails and wallets gets at most one grant per email and wallet, and at most the daily cap in a day, so its drain is the cap, whatever it does. Once-per-email and once-per-wallet stop an honest repeat and the cheapest tricks (a `+tag`, Gmail dots); they do not stop a farm with its own domain. The grant fails the economy checks that reward verified paid use rather than a sign-up (token-economy-design C4, C5), and it is accepted as a capped acquisition cost on that footing. The treasury's balance bounds the total.
+
+**Why a peer follows it.** Nothing is asked of a peer. The grant is a service of the site: no contract reads it and no rank or fee depends on it; the protocol treats a granted wallet like any other (R1.13).
+
+**Mixed versions.** An older site build has no grant and no wallet check. A newer one adds both. Nodes and contracts read the same either way.
+
+**Open.** The daily cap (the owner sets it; `signup_grant.daily_cap` is not set). Whether an external wallet may be the one wallet (written as no, for now). Whether a sign-up past the cap waits for a later day (written as yes, oldest first) or lapses. Counsel's view on giving USDC to sign-ups.
+
+**As rules:** R1.13 and R1.35 amended; R1.38 to R1.41 added; R9.16's note says the reserve still pays no onboarding. New parameters `signup_grant.amount` and `signup_grant.daily_cap`. §76 item 1 is amended by this section; its audit and the rest of §76 stand.
