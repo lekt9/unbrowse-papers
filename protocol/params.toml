@@ -22,6 +22,10 @@
 #   calc    optional: calc/params.toml key holding the same value (checked); calc_note excuses a known difference
 #   desc    one line: what it is
 
+[signup_grant]
+amount = { v = 0.10, unit = "USDC", status = "client", since = "2026-11-16", src = "§106; graph param.signup_grant.amount", node = "param.signup_grant.amount", graph = "chosen", desc = "paid once per verified email and once per wallet to a new sign-up, behind a flag that starts off (R1.39, R1.40)" }
+daily_cap = { v = "not set", unit = "text", status = "open", since = "2026-11-16", src = "§106; graph param.signup_grant.daily_cap", node = "param.signup_grant.daily_cap", graph = "open", desc = "most USDC the sign-up grant payout spends in a day, gas included; the owner sets it, and nothing is paid while it is not set (R1.41)" }
+
 [time]
 epoch = { v = 24, unit = "hours", status = "launch", since = "2026-10-19", src = "§26; graph param.time.epoch", node = "param.time.epoch", graph = "adopted", desc = "one epoch; timing only" }
 withdrawal_delay = { v = 2, unit = "epochs", status = "constant", since = "2026-10-19", src = "Annex B; graph param.time.withdrawal_delay", node = "param.time.withdrawal_delay", graph = "adopted", desc = "delay on deposit withdrawals" }

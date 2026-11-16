@@ -74,15 +74,23 @@ Because peers upgrade software voluntarily, old and modified clients coexist alo
 
 **R1.12** One wallet owns a participant's nodes, spending keys, route coins and USDC claims. The protocol maintains no user accounts, passwords or central database.
 
-**R1.13** *(client†)* The protocol treats every standard EVM wallet identically: the local wallet derived automatically from the node's own root key, an external wallet the user connects, or an embedded wallet behind an email or Google login (such as Privy). A new node derives its root key locally from a standard twelve-word mnemonic (`BIP-39`, path `m/44'/60'/0'/0/0`), portable to any Ethereum wallet app. No contract, node or route depends on any third-party wallet provider, and linked wallets can be exported or replaced at any time.
+**R1.13** *(client†)* The protocol treats every standard EVM wallet identically: the local wallet derived automatically from the node's own root key, an external wallet the user connects, or an embedded wallet behind an email or Google login (such as Privy). A new node derives its root key locally from a standard twelve-word mnemonic (`BIP-39`, path `m/44'/60'/0'/0/0`), portable to any Ethereum wallet app. No contract, node or route depends on any third-party wallet provider, and linked wallets can be exported or replaced at any time. A person's account on the site holds one of these, never two (R1.38).
 
 **R1.35** *(client†)* Onboarding requires no sign-up and progresses at the owner's choice:
 
 - **Default peer mode with the node's own wallet.** When started with peer networking enabled (the default), the node uses its locally generated Arc wallet with no sign-in prompt. Once that wallet holds a few cents of USDC on Arc (which also serves as native gas), the app registers its ERC-8004 identity (R1.14) and authorises a capped spending key (R1.20). Every transaction writer pays its own gas in USDC, and proven routes learned afterward share by default (R2.14a).
 - **Local-only mode.** When the owner switches peer networking off, the node learns routes from local browsing (R2.8) and serves the owner's local CLI, SDK and MCP clients over `127.0.0.1`. Zero data leaves the machine, and routes learned while offline remain private (R2.8).
-- **Optional linked wallet.** An owner MAY bind an external or embedded wallet via a single signed message to receive withdrawals or fund multiple nodes from one deposit, without changing how nodes join or share.
+- **Optional linked wallet.** An owner MAY bind an external or embedded wallet via a single signed message to receive withdrawals or fund multiple nodes from one deposit, without changing how nodes join or share. A signed-in account binds one wallet only (R1.38).
 
 *Note:* Earlier onboarding steps for compulsory bond withholding (R6.8, R6.9, R6.24) and manual verifier switches (R6.35) are superseded by `bond.none` and `coin.stake`. Under route coins, passed fetches automatically buy and stake coins for the caller (`coin.fetch-buys`, `coin.fetch-stakes`).
+
+**R1.38** *(client)* A person who signs up on the site has one wallet: the embedded wallet behind their email or Google login (Privy), or the wallet their node derived (R1.13), never both. An account is a verified email; the first wallet bound to it is its wallet. Binding a second is refused, and the refusal names the wallet already bound. The protocol keeps no accounts (R1.12), so this rule binds the sign-in service only; a node that never signs in, and a node's own key signing for the node (R1.20), are unaffected. *Why a peer follows it:* nothing is asked of a peer. Two wallets on one account would let one person draw the sign-up grant (R1.39) twice.
+
+**R1.39** *(client)* Once Privy has verified an account's email, the sign-in service pays its wallet $0.10 in USDC on Arc, from a treasury wallet that Unbrowse holds and the owner funds. The grant is real USDC: the wallet may spend it on paid fetches or withdraw it. It is not UNB or call credit, and the rewards reserve does not pay it (R1.9, R9.16). It is a cold-start gift for a person who holds no USDC, so that the first paid fetch (R1.35) can start. The gas sponsor, the relayer and the faucet worker stay retired. The treasury's key lives only in the sign-in service's secret store. *Why a peer follows it:* nothing is asked of a peer. No contract reads the grant and no rank or fee depends on it; the protocol treats a granted wallet like any other (R1.13).
+
+**R1.40** *(client)* The grant is paid once per verified email and once per wallet. The service keeps one ledger row per canonical email hash and per wallet address, with the payout's transaction hash, and never deletes a row, so unbinding a wallet does not free its email or address for a second grant. A canonical email is lowercased, with any `+tag` removed and, for Gmail addresses, dots removed. A sign-up whose email or wallet already has a row receives nothing and is told why. This stops an honest repeat and the cheapest alias tricks. It does not stop a farm that owns many domains and wallets; R1.41 bounds that.
+
+**R1.41** *(client)* The grant is off until the owner turns it on. The daily cap is the most USDC the payout spends in one day, gas included; the owner sets it, and until then it is not set and nothing is paid. A sign-up that arrives after the cap is spent stays pending and is paid, oldest first, on a later day that has room. So the most a farm of fake sign-ups can drain in a day is the cap, and the most in total is the treasury's balance. A farm that fills the cap each day delays real sign-ups; that is the accepted cost of paying real USDC, which the owner chose over call credit on 16 November 2026 knowing fake sign-ups could drain it.
 
 ### 1.4 On-chain identity
 
@@ -665,7 +673,7 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **R9.15** *(contract)* Cumulative reserve outflows across all operations can never exceed its 10% genesis allocation (`UnbLaunch.reserve_outflow_le_allocation`).
 
-**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4).
+**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4). The USDC sign-up grant (R1.39) is not paid from the reserve.
 
 ### 9.4 Public UNB pool and swap fee
 
@@ -791,6 +799,8 @@ Complete table of normative parameters generated from `protocol/params.toml` (mi
 
 | Parameter | Value | Status | Since | Decided in | What it is |
 |---|---|---|---|---|---|
+| `signup_grant.amount` | $0.10 | client | 2026-11-16 | spec §106; graph param.signup_grant.amount | paid once per verified email and once per wallet to a new sign-up, behind a flag that starts off (R1.39, R1.40) |
+| `signup_grant.daily_cap` | not set | open | 2026-11-16 | spec §106; graph param.signup_grant.daily_cap | most USDC the sign-up grant payout spends in a day, gas included; the owner sets it, and nothing is paid while it is not set (R1.41) |
 | `time.epoch` | 24 hours | launch | 2026-10-19 | spec §26; graph param.time.epoch | one epoch; timing only |
 | `time.withdrawal_delay` | 2 epochs | constant | 2026-10-19 | spec Annex B; graph param.time.withdrawal_delay | delay on deposit withdrawals |
 | `agent.key_cap` | $5.00 | client | 2026-11-01 | spec §76.1 item 2; graph param.agent.key_cap | cap per epoch on the agent key the app creates for its node as it joins (R1.20): 100 fetches at agent.max_fetch; the owner can raise it |
@@ -913,6 +923,7 @@ Complete table of normative parameters generated from `protocol/params.toml` (mi
 
 | Parameter | What it is | Decided in |
 |---|---|---|
+| `signup_grant.daily_cap` | most USDC the sign-up grant payout spends in a day, gas included; the owner sets it, and nothing is paid while it is not set (R1.41) | spec §106; graph param.signup_grant.daily_cap |
 | `rating.decay` | δ: decay of a report's weight per epoch; the pilot fits it | spec A5, Annex B; graph param.rating.decay |
 | `rating.declared_fault` | how soon after the first failure a declared fault counts, and how much less reputation it loses | spec §47.1; graph param.rating.declared_fault |
 | `rating.escalation_start` | starting escalation bond for a re-run | spec §47.1 item 6; graph param.rating.escalation_start |

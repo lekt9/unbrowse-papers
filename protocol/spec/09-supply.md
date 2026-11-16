@@ -33,7 +33,7 @@
 
 **R9.15** *(contract)* Cumulative reserve outflows across all operations can never exceed its {{allocation.reserve}} genesis allocation (`UnbLaunch.reserve_outflow_le_allocation`).
 
-**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4).
+**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4). The USDC sign-up grant (R1.39) is not paid from the reserve.
 
 ### 9.4 Public UNB pool and swap fee
 
