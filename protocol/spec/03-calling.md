@@ -14,9 +14,9 @@
 
 *Note:* Deterministic `argmin` selection in R3.3 was replaced by proportional `rank.pick`.
 
-**R3.4** *(client†)* To overcome cold-start bias so superior new routes can prove themselves, {{ranking.exploration_share}} of picks (`ε`) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. Exploration picks trigger **only** when the caller has free failures remaining under R4.20 (guaranteeing zero cost if the newcomer fails) and NEVER on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows `rank.pick`.
+**R3.4** *(client†)* To overcome cold-start bias so superior new routes can prove themselves, {{ranking.exploration_share}} of picks (`ε`) on every public, read-only intent are allocated to unverified entries (R3.36), drawn uniformly among them, since selection reads no identity weight (`decide.users-stake-no-weight`). A failed exploration pick costs the caller nothing (`decide.failed-fetch-always-free`). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows `rank.pick`.
 
-**R3.6** *(client†)* Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.
+*Note:* R3.4 previously weighted the exploration draw by contributor reputation.
 
 **R3.7** *(client†)* Clients treat both index nodes and domain DHT providers (R7.21) as untrusted transport: every returned candidate MUST carry its contributor signature and Merkle root inclusion proof, and the client recomputes rankings locally. Querying multiple providers or inspecting root leaf lists exposes censorship omissions.
 
@@ -30,7 +30,7 @@
 
 **R3.10** *(client†)* To fetch a missing recipe body, the client signs a USDC payment voucher covering the listed detail fee and sends it to a provider, which releases the bytes upon verifying voucher solvency (R7.5). When all listed entries fail to serve or pass, the node falls back to its browser and learns a fresh route (R7.17).
 
-**R3.11** *(client†)* Before releasing a recipe body, a serving peer checks via any Arc RPC that the voucher covers the applicable price schedule, the payer's deposit is funded without a draining withdrawal pending, the spending key is valid and within cap, and the payer's failure count is consistent with R4.21.
+**R3.11** *(client†)* Before releasing a recipe body, a serving peer checks via any Arc RPC that the voucher covers the applicable price schedule, the payer's deposit is funded without a draining withdrawal pending, the spending key is valid and within cap. The chain keeps no failure count; a peer MAY apply its own policy from what it saw itself (R4.26, R4.27).
 
 **R3.12** *(client†)* Once fetched, a working recipe body is cached locally and reused across unlimited future tasks with zero additional protocol fees for as long as that version continues working.
 
@@ -38,13 +38,15 @@
 
 **R3.13** *(contract)* Payment vouchers are `EIP-712` typed messages signed by an authorised spending key or wallet key (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`, where `receiptRoot` commits to a Merkle tree of individual receipt lines and `lines`/`passedLines` expose the payer's aggregate pass rate publicly without writing per-call transactions on chain.
 
-**R3.14** *(contract)* Each voucher leaf is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }`, where `kind` is always `detail` (`execute.none`, `skills.none`), `server` identifies the serving peer, and `unanswered` flags timeouts (R7.11). One fetch produces one receipt line.
+**R3.14** *(contract)* Each voucher leaf is `Line { index, entryId, amount, passed, holders, bounty }`. Every line is a detail fee (`execute.none`, `skills.none`), so it carries no kind, and the contract reads the author and the site from the entry's credited listing (R2.18). `holders` names the nodes that served the use; the first is the line's server. No field marks an unanswered try: a failed line is free and its failure is reported off chain (`decide.failed-fetch-always-free`, `decide.failures-reported-off-chain`). `bounty` is carried in the leaf and read by no contract, since bounties release by confirmation and by use (`coin.bounty-confirm`, `coin.bounty-by-use`). One fetch produces one receipt line.
 
-*Note:* Under `coin.bounty-launch`, how the `bounty` struct field encodes site-level `coin.bounty-by-use` matching is an open implementation item (Annex B).
+*Note:* R3.14 previously carried `kind`, `author`, `domainHash`, `server` and `unanswered` in the leaf.
 
-**R3.15** *(contract)* Fetching bytes appends a pending line to the voucher tree, and the immediately following voucher signs whether the resulting HTTP call passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.
+**R3.15** *(contract)* Before a fetch, the payer's node reserves room for its line under the key's cap and the deposit; after the call it writes one line with the outcome, passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.
 
-**R3.16** Reconciling immediate payee claims (which reveal `passed` on chain) with epoch commit-reveal reporting (R5.7) remains open (`open`).
+*Note:* R3.15 previously appended a pending line at fetch time and signed the outcome in the next voucher. The pending line protected a server only while a failure could cost its payer; a failed line is now free whatever the payer signs (`decide.failed-fetch-always-free`).
+
+**R3.16** Payee claims reveal `passed` on chain at once; no report commitments wait to be reconciled with them, since report commitments (R5.7) are retired (`decide.match-plan-answers`).
 
 ### 3.4 Mechanical call verification
 
@@ -52,7 +54,7 @@
 
 **R3.18** *(client†)* A node MAY additionally ask its local model whether a mechanically valid response genuinely answers the user's intent; the model can only downgrade a pass to a failure, never override a failed code check, and private signed-in payloads never leave the machine for checking.
 
-**R3.19** *(client†)* When a candidate fails to serve bytes or fails R3.17, the client marks the line failed (settling under R4.22), steps to the next-ranked candidate, and launches its local browser only after candidates are exhausted.
+**R3.19** *(client†)* When a candidate fails to serve bytes or fails R3.17, the client marks the line failed (free to the caller, `decide.failed-fetch-always-free`), steps to the next-ranked candidate, and launches its local browser only after candidates are exhausted.
 
 **R3.21** *(client†)* The mechanical check of R3.17 governs settlement with zero subjective ratings. State-changing routes run an asynchronous read-back check (R5.6) for local verification without reversing settled claims.
 
@@ -64,9 +66,9 @@
 
 **R3.24** *(contract)* Settled claims are final and non-reversible.
 
-**R3.25** *(contract)* Every settled claim increments on-chain counters for the payer's total lines, failed lines, distinct domains and first active epoch, alongside the entry's served and unanswered tallies (R7.11).
+**R3.25** *(contract)* Settlement keeps no on-chain counters of a payer's lines, failures, domains or first active epoch, and none of an entry's serves (`decide.match-plan-answers`): no rule reads them since failed fetches went free (`decide.failed-fetch-always-free`), and each would cost gas on every claim.
 
-**R3.28** *(client†)* Payees SHOULD submit claims within {{time.withdrawal_delay}} of voucher signing so lines settle ahead of any pending payer deposit withdrawal (R1.27).
+**R3.28** *(contract)* Settlement accepts the lines of a voucher for epoch `e` through epoch `e + w`, where `w` is {{claims.window}}, and refuses them after (`decide.match-plan-answers`). The window stays below the withdrawal delay ({{time.withdrawal_delay}}, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.
 
 ### 3.6 Open dollar pricing
 
@@ -74,10 +76,10 @@
 
 **R3.30** Each contributor sets the USDC price of its own entry freely, bounded below only by USDC's smallest unit ({{fees.smallest_unit}}).
 
-**R3.31** *(client†)* A listing's price schedule MAY vary transparently based on a caller's public on-chain age and failure rate; clients evaluate candidates using the price applicable to themselves.
+**R3.31** *(client†)* A listing MAY carry a price schedule in place of one price, varying transparently with a caller's public on-chain age; clients evaluate candidates using the price applicable to themselves. No schedule reads a failure rate, since the chain keeps no failure count (`decide.failed-fetch-always-free`).
 
 **R3.32** *(both)* Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via `setSitePolicy`, honoured by default clients.
 
-**R3.33** *(client†)* The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices (what fallback price a node uses if an owner specifies none, {{fees.suggested_detail}}, is open).
+**R3.33** *(client†)* The protocol sets no route price, so equivalent routes compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices. A node whose owner has set no price lists at {{fees.suggested_detail}}, a starting point the owner may change at any time (`decide.match-plan-answers`).
 
 **R3.34** *(client†)* Searching for listings and executing cached routes against websites are both free (`execute.none`).

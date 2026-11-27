@@ -722,7 +722,7 @@ def pos_headline(P: Params) -> dict:
     m = seats_needed(P["seats.honest_seats"], share, t, n)
     bond = seat_capture(P["seats.honest_seats"], share, P["seats.fixed_bond_usd"], depth, fee, t, n)
     bond_net = bond["net_if_sold_back"] + apr * bond["bond_value"] * (hold + P["pos.unbond_epochs"]) / 365
-    dep = P["refund.min_lines"] * P["fees.fee_usd"]
+    dep = P["refund51.min_lines"] * P["fees.fee_usd"]
     record = m * (P["gas.write_usd"] + dep * apr * 30 / 365) + 3 * P["identity.domain_usd_year"] / 12
     ratio, at = coc_pfc(H, V, depth, fee, apr, days, otc, rs, hold, p_detect=P["pos.p_detect_read"], threshold=t, n=n)
     crash = 1 + P["shock.crash"]
@@ -786,7 +786,7 @@ def headline(P: Params) -> dict:
                                             False, P["shock.crash"]),
     }
     pad = refund_padding(max(1, round(map_routes(P, pk))), P["fees.fee_usd"], split[2] if split[2] > 0 else 0.0,
-                         P["refund.max_fail_rate"], P["refund.min_lines"], P["gas.write_usd"],
+                         P["refund51.max_fail_rate"], P["refund51.min_lines"], P["gas.write_usd"],
                          P["gas.lines_per_claim"])
     curve = {("ceiling" if t == CEILING else f"m{t}"): {
         "sites": map_sites(P, t), "routes": map_routes(P, t), "holders": map_holders(P, t), "k": routes_per_holder(P, t),

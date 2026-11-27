@@ -83,7 +83,7 @@ def grind_cost(honest: int, register_usd: float, record_usd: float, threshold: i
 def seat_record_usd(P: Params) -> float:
     """A kept id's seat record beyond its registration write: self-paid lines lose nothing (A16), so only the carry on
     a call deposit big enough for its 20 lines."""
-    return id_cost(P, "refund", True, sponsored=True, deposit=P["refund.min_lines"] * P["fees.fee_usd"])
+    return id_cost(P, "refund", True, sponsored=True, deposit=P["refund51.min_lines"] * P["fees.fee_usd"])
 
 
 def ring_attack(P: Params, t: float, regime: str | None = None) -> dict:

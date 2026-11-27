@@ -35,7 +35,7 @@ flowchart LR
 
 Neither the peer serving the bytes nor the platform takes a cut of route fees, keeping settlement clean with no side shares to game. Searching is free, executing cached routes is free, and there are no protocol execute tolls or skill fees.
 
-* **Risk-free trials (25% free-failure cap):** If a fetched route fails your client's mechanical check, **you pay $0** and nobody gets paid, provided your failures stay within **25%** of your paid fetches over 30 epochs (with up to **5 free failures** before your 20th paid fetch). Above that ceiling, failed calls settle like passed ones so dishonest callers cannot drain recipes for free forever.
+* **Risk-free trials:** If a fetched route fails your client's mechanical check, **you pay $0** and nobody gets paid, however many of your fetches fail. The cost: a payer signs pass or fail itself, so one that marks working fetches failed gets answers unpaid, and nothing on chain stops it. Each server decides for itself whether to keep serving such a payer.
 
 ---
 
@@ -45,7 +45,7 @@ Neither the peer serving the bytes nor the platform takes a cut of route fees, k
 
 If one shared pool represented "the route for Site X", someone would have to judge who gets to overwrite it when the site changes. Instead, each byte-exact recipe (`entry`, named by its hash) can launch at most one standard ERC-20 coin with a fixed supply of **1,000,000,000** units. An identical copy shares the same hash and cannot open a duplicate coin; an updated recipe after a site redesign gets a new hash and competes on its own coin.
 
-Listing is free and launches nothing on chain. A coin launches only when backed by a real purchase from its credited lister or a confirming bounty. **78%** of supply sells on a constant-product bonding curve against UNB where price rises as coins are bought, rewarding early discovery. Curve trades pay **1%** in UNB to the platform, and buys during the opening **5 minutes** pay an extra anti-snipe tax decaying from **50%** to zero into the UNB burn. Coins never expire; if a curve sells out completely, anyone may graduate it into a permanently locked Uniswap v4 pool on Arc (whether graduation stays alongside non-expiring curves remains open).
+Listing is free and launches nothing on chain. A coin launches only when backed by a real UNB purchase from its credited lister; bounties never launch a coin. By default, once a listing is credited on chain, the lister's node launches its coin with **1%** of its UNB balance and stakes those coins (configurable down to 0; a wallet holding no UNB skips launching and receives the 65% route share in USDC directly). The whole supply sells on a constant-product bonding curve against UNB where price rises as coins are bought, rewarding early discovery. Curve trades pay **1%** in UNB to the platform, and buys during the opening **5 minutes** pay an extra anti-snipe tax decaying from **50%** to zero into the UNB burn. Coins never expire; the curve is the coin's permanent market.
 
 ### How one rule handles early discovery and mature cash yield
 
@@ -65,9 +65,9 @@ Early in a route's life, almost the entire supply sits unsold on the curve, so n
 | **Verify once by use** | Staked coins earn only after your wallet has checked the route via a real counterparty call (paying the listed price for a passed fetch served by another identity, or serving one paid by another identity). Self-paid calls never count, and your check never expires on a timer. |
 | **Exit delay** | You choose your unstaking cooldown when staking (`24 hours` default). Unstaking pauses earnings for that duration before returning your coins, and longer delays earn higher weight in route ranking. |
 | **Claim** | Accrued USDC sits waiting as Merkle claims you withdraw whenever you choose. |
-| **Sell** | Exit anytime by selling back into the curve (or graduated pool). |
+| **Sell** | Exit anytime by selling back into the curve, which is the coin's permanent market. |
 
-Outside the automatic coin purchase inside each passed fetch, your node never buys, stakes or sells coins unless you explicitly ask.
+Outside the automatic coin purchase inside each passed fetch and the default 1% UNB opening buy on credited listings (0 turns it off), your node never buys, stakes or sells coins unless you explicitly ask.
 
 ---
 
@@ -82,8 +82,8 @@ Listing requires $0 upfront, nothing is withheld from payouts into a bond, and n
 Anyone needing an unmapped site or workflow can lock UNB in the bounty contract as a **limit order**:
 
 * **Front-run protection:** The sponsor names the maximum UNB price per coin (fees and snipe tax included) it will pay. If someone pre-launches and pumps a curve ahead of the bounty, anything above the limit refuses to fill and stays with the sponsor.
-* **Sponsor confirmation:** Once the sponsor's own paid call on a listed entry passes, confirming splits the bought coins **50%** to the credited lister and **50%** to the sponsor (both staked and verified), letting builders earn initial stake with $0 upfront.
-* **Automatic release by use:** Every counting paid call on the site after posting releases bounty UNB up to **5%** of that call's USDC (matching the irreversible 5% burn share so wash callers can never profit). Unspent UNB returns to the sponsor after the deadline.
+* **Sponsor confirmation:** Once the credited lister has launched the route's coin (and its 5-minute snipe window has passed) and the sponsor's own paid call on the entry passes, confirming buys on the curve up to the limit and splits the bought coins **50%** to the credited lister and **50%** to the sponsor (both staked and verified).
+* **Automatic release by use:** Every counting paid call on the site after posting releases bounty UNB up to **5%** of that call's USDC (matching the irreversible 5% burn share so wash callers can never profit). Unspent UNB, including the share of any entry without a launched coin at settlement, returns to the sponsor after the deadline.
 
 Unbrowse's founder posts bounties from its own UNB under these exact rules, disclosing any resulting staked positions.
 
@@ -96,7 +96,7 @@ Unbrowse's founder posts bounties from its own UNB under these exact rules, disc
 | Allocation | Share | Unlock schedule |
 | --- | --- | --- |
 | **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis in UNB's public pool |
-| **Rewards reserve** | **10%** (`100M UNB`) | Utility contract; posts hourly listing roots only, never bounties or yield |
+| **Rewards reserve** | **10%** (`100M UNB`) | Utility contract; will only repay listing-root gas, never bounties or yield |
 | **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` cliff-locked 3 months · `10%` cliff-locked 6 months |
 | **Team (incl. investors)** | **8%** (`80M UNB`) | Cliff-locked 3 months |
 | **Airdrop** | **0%** | None |

@@ -22,7 +22,7 @@ Caller, contributor and seeder are roles played by the same node binary under on
 | --- | --- | --- |
 | **Callers (agents)** | Point Claude, Cursor or application code at `127.0.0.1:7788` to read data or take actions on websites. | Pay **one USDC fee** when first fetching a route version; all subsequent calls to that cached version cost **$0**, and the passed fetch automatically buys and stakes the route's coin in their name. |
 | **Contributors & seeders** | Capture routes passively while browsing, publish signed listings at 0 gas, and seed cached bytes over the DHT. | Earn USDC in proportion to the verified coins they hold staked on working routes (or receive the 65% directly before a coin launches); seeding itself takes no separate cut. |
-| **Websites** | Operate the backend API called by a route, with zero integration required. | Accrue **30%** of every passed fetch fee in on-chain USDC escrow, claimable anytime via DNSSEC or HTTP witnesses. |
+| **Websites** | Operate the backend API called by a route, with zero integration required. | Accrue **30%** of every passed fetch fee in on-chain USDC escrow, claimable with a DNSSEC proof of the domain. |
 
 ---
 

@@ -15,7 +15,7 @@ Settings persist in `~/.unbrowse/settings.json` and save immediately when toggle
 | `auto_update` | `on` | Downloads and restarts into Ed25519-verified releases when idle ([Updates](../guides/updates.md)). |
 | `share_routes` | `used` | Default network sharing policy: `used` (auto-lists routes passing across 3 days or 5 runs, max 5/day), `all` (after first pass, max 20/day), or `off` (disables future auto-listing without withdrawing prior listings; `list_per_day` overrides pacing). |
 | `peer_network` | `on` | Joins the Kademlia DHT and advertises peer records (`off` keeps the node 100% local). |
-| `light` | `off` | Light mode: searches, pays and learns locally while answering zero DHT queries and serving zero bodies. |
+| `light` | `off` | Light mode: searches, pays and learns locally; answers no lookups; serves only its own listings. |
 | `passkeys` / `passkeys_never` | `on` / none | Enables vault passkey sign-in and lists domains excluded from passkey use. |
 | `chain` | build default | Target settlement chain (`devnet` for local Anvil, or named live network). |
 | `max_fetch_usdc` | `0.05` | Maximum USDC paid silently for a single peer route fetch (`0` restricts to free and self-learned routes). |

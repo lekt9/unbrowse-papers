@@ -52,14 +52,14 @@ def cold_start_at_cent_fee(P: Params) -> Result:
 @question("S2", "redteam", "Key-share seat capture under Draft 51 (seat needs a payer record)",
           "With ring positions fixed at H(agentId) and a payer record per seat, what does taking 3 of 5 seats on most "
           "routes cost?",
-          ["seats.honest_seats", "refund.min_lines", "fees.fee_usd", "pledge.deposit_usd", "identity.capital_apr"],
+          ["seats.honest_seats", "refund51.min_lines", "fees.fee_usd", "pledge.deposit_usd", "identity.capital_apr"],
           "cost of 1,000 seat identities with self-paid records", "> paper's $206",
           assumptions=["A record's 20 paid lines on 3 sites can be paid to the attacker's own routes on its own 3 domains "
                        "with its own holders, which loses nothing (A16, Lean wash_own_everything). Nothing in A23 or A25 "
                        "excludes self-paid lines from a seat record."],
-          margin=lambda P: 1000 * id_cost(P, "refund", True, sponsored=False, deposit=P["refund.min_lines"] * P["fees.fee_usd"]) - 206, source=SRC)
+          margin=lambda P: 1000 * id_cost(P, "refund", True, sponsored=False, deposit=P["refund51.min_lines"] * P["fees.fee_usd"]) - 206, source=SRC)
 def seat_capture_with_records(P: Params) -> Result:
-    dep = P["refund.min_lines"] * P["fees.fee_usd"]       # a call deposit big enough for its own 20 lines
+    dep = P["refund51.min_lines"] * P["fees.fee_usd"]       # a call deposit big enough for its own 20 lines
     seat = lambda self_paid: id_cost(P, "refund", self_paid, sponsored=False, deposit=dep)
     self_paid = 1000 * seat(True) + 3 * P["identity.domain_usd_year"] / 12
     paid = 1000 * seat(False)
@@ -110,18 +110,18 @@ def _routes(P, t=None):
 
 @question("S5", "redteam", "Free-riding by fail-marking under the earned refund right",
           "Fresh ids now pay on fetch. Can a copier still take the map cheaply?",
-          ["refund.max_fail_rate", "refund.min_lines", "fees.fee_usd", "gas.write_usd", "gas.lines_per_claim", "fees.split"],
+          ["refund51.max_fail_rate", "refund51.min_lines", "fees.fee_usd", "gas.write_usd", "gas.lines_per_claim", "fees.split"],
           "cost to copy the whole map (its largest size within 60 months) as a share of paying for it",
           ">= 75% (the paper's 25% bound)",
           assumptions=["The copier builds the refund right with self-paid lines (free, A16) and keeps padding with "
                        "self-paid lines so its failure rate stays at 25% while every foreign line is marked failed.",
                        "The map is R(t) routes (M1), not the red team's fixed 2,000; the result is shown at each checkpoint."],
-          margin=lambda P: (1 - refund_padding(_routes(P), P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
-                                               P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])["avoided_share"]) - 0.75,
-          knobs=[("refund.max_fail_rate", 0.05, 0.5), ("fees.fee_usd", 0.0001, 0.1)], source=SRC)
+          margin=lambda P: (1 - refund_padding(_routes(P), P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund51.max_fail_rate"],
+                                               P["refund51.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])["avoided_share"]) - 0.75,
+          knobs=[("refund51.max_fail_rate", 0.05, 0.5), ("fees.fee_usd", 0.0001, 0.1)], source=SRC)
 def fail_mark_free_riding(P: Params) -> Result:
-    pad = lambda n: refund_padding(n, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
-                                   P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])
+    pad = lambda n: refund_padding(n, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund51.max_fail_rate"],
+                                   P["refund51.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])
     R = _routes(P)
     r = pad(R)
     rows = [(lab, num(_routes(P, t)), usd(pad(_routes(P, t))["cost"]), usd(pad(_routes(P, t))["full_price"]),
@@ -133,7 +133,10 @@ def fail_mark_free_riding(P: Params) -> Result:
     return Result(
         table=table(["when", "routes", "copy cost by padding", "paying for every body", "avoided"], rows),
         cite=cite,
-        answer="Fresh ids get nothing free now. " + cite,
+        answer=("Fresh ids get nothing free now. " + cite + " Under the current rule (decide.failed-fetch-always-free, "
+                "12 Nov 2026) a failed fetch is always free and the contract keeps no count of failures, so no padding is "
+                "needed: a payer that signs every fetch failed copies every body for nothing, and nothing on chain bounds "
+                "it. The owner accepted that cost; this question's figures describe the retired refund right."),
         verdict="breaks", metric=1 - r["avoided_share"],
         changed=[("S5 copy the map", "2,000 routes free in ~2 h (2,500 sponsored ids)",
                   f"{num(R)} routes (month {map_peak(P)}) for {usd(r['cost'])} in 2 epochs, one id")])

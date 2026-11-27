@@ -28,7 +28,7 @@ flowchart LR
 | **Stay local (optional)** | Toggle peer networking off; learn and run your own routes on `127.0.0.1` | **$0** | Zero transactions |
 | **Add USDC** | Fund your deposit in USDC on Arc (also Arc's native gas currency) | Your chosen deposit | You (a fraction of a cent in USDC) |
 | **Fetch a peer's route** | Paid once per version; all local calls after are **$0**. Passed fetches also buy and stake that route's coin for you | Set by the lister (default node cap: `$0.05` / fetch) | Batch-settled on chain |
-| **List routes you learn** | Shared automatically after passing 3 days or 5 runs (unless marked private); earn by staking your route's coin | **$0 upfront** | **0 gas to list** (anchored hourly by reserve root poster) |
+| **List routes you learn** | Shared automatically after passing 3 days or 5 runs (unless marked private); once credited, launches your route's coin with 1% of your wallet's UNB by default (0 skips and earns USDC directly) | **$0 upfront to list**; 1% UNB default first buy (optional) | **0 gas to sign**; your node pays its root's and launch gas |
 | **Trade or stake extra coins** | Strictly when you explicitly ask | Your choice | You, in USDC |
 | **Claim & withdraw** | Withdraw earned USDC whenever you choose | **$0 protocol fee** | Your node (sub-cent USDC), or payer backstop claim at **$0 to you** |
 
@@ -46,7 +46,7 @@ When a route you fetched passes your node's mechanical check, the settlement con
 
 Neither the peer serving the bytes nor the platform takes a cut.
 
-* **Failed calls are free (up to 25%):** If a fetched route fails your node's response check, you pay **$0** provided your failures stay within `25%` of your paid fetches (up to `5` free failures for a brand-new wallet).
+* **Failed calls are free:** If a fetched route fails your node's response check, you pay **$0**, however many of your fetches fail. A server earns nothing on a failed fetch and may choose to stop serving a payer that fails too often.
 * **No hidden tolls:** Searching is free, executing cached routes is free, and there are no skill fees or execute prices.
 
 ---
@@ -58,7 +58,7 @@ Neither the peer serving the bytes nor the platform takes a cut.
 | Withdraw unused USDC deposit | **2 epochs (48 hours)** after request, once prior signed vouchers settle |
 | Unstake a route coin | **Your chosen exit delay** (`24 hours` default), earning $0 during cooldown |
 | New stake begins earning USDC | **Next epoch close** after staking |
-| Stake counts toward route rank | **Immediately** once your wallet has checked the route and while your latest paid call passed |
+| Stake counts toward route rank | **Immediately** once your wallet has checked the route, until it asks to unstake (your node does so on its own failed call) |
 
 ---
 

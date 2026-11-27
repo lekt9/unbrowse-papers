@@ -29,7 +29,7 @@
 
 ### 9.3 Rewards reserve constraints
 
-**R9.14** *(contract)* The rewards reserve disburses UNB exclusively to fund the hourly listing roots it posts on chain (R2.20). It MUST NOT fund bounties (`coin.bounty-launch`), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops; its remaining scope or eventual burn is open.
+**R9.14** *(contract)* The rewards reserve, a small ownerless contract built after the route-coin deployment (R1.9, `decide.match-plan-answers`), disburses UNB only to repay the gas of posting listing roots (R2.20), never more than its balance. It MUST NOT fund bounties (`coin.bounty-launch`), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops. Whether what it never spends is eventually burned is open.
 
 **R9.15** *(contract)* Cumulative reserve outflows across all operations can never exceed its {{allocation.reserve}} genesis allocation (`UnbLaunch.reserve_outflow_le_allocation`).
 
@@ -47,7 +47,7 @@
 
 ### 9.5 Permanent burn sinks
 
-**R9.29** *(contract)* UNB is permanently destroyed from three sources: the {{fees.burn}} burn share of every settled detail fee swapped via `burnBatch` (R4.6), early-launch route-coin snipe taxes (`coin.snipe-tax`), and forfeited deposits or minority witness stakes in HTTP domain challenges (R4.15).
+**R9.29** *(contract)* UNB is permanently destroyed from two sources: the {{fees.burn}} burn share of every settled detail fee swapped via `burnBatch` (R4.6) and early-launch route-coin snipe taxes (`coin.snipe-tax`).
 
 *Note:* Earlier burn sources from skills, execute tolls, bounty silence burns and slashed bonds retired under `skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none` and `fraud.none`.
 

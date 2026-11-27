@@ -10,7 +10,7 @@ Every website already exposes a structured API to its own pages: the HTTP reques
 
 ## Who pays, and in what
 
-Agents pay in dollars (USDC), never in UNB. Each lister prices its own route down to $0.000001 with no protocol floor, so equivalent routes compete on price. A caller pays once to fetch a route version and reuses its cached copy for free while it works. Failed fetches cost nothing within a 25% failure allowance, removing the risk of trying an unfamiliar route. Every passed fee splits in the settlement contract:
+Agents pay in dollars (USDC), never in UNB. Each lister prices its own route down to $0.000001 with no protocol floor, so equivalent routes compete on price. A caller pays once to fetch a route version and reuses its cached copy for free while it works. A failed fetch costs nothing, however many fail, so trying an unfamiliar route carries no risk; the cost is that a payer that falsely marks fetches failed is not stopped on chain. Every passed fee splits in the settlement contract:
 
 | Share | Recipient and purpose |
 |---|---|
@@ -24,9 +24,9 @@ Neither the serving peer (0%) nor the platform (0%) takes a cut of route fees.
 
 Keeping a shared API map accurate is a commons problem: sites change silently, and paid third-party raters rubber-stamp results instead of checking. Unbrowse turns paying callers into staked verifiers, priced in UNB:
 
-- **Backing every route coin.** Each distinct route body can launch one fixed-supply coin (1,000,000,000 units) on a curve against UNB, opened only by a purchase from its lister or a bounty. Earliest buyers pay least.
+- **Backing every route coin.** Each distinct route body can launch one fixed-supply coin (1,000,000,000 units) on a curve against UNB, opened only by a UNB purchase from its credited lister (1% of wallet UNB by default once credited, configurable down to zero; bounties never launch a coin). Earliest buyers pay least.
 - **Turning fetches into ownership.** Every coin in the fixed supply has an equal claim on the route's 65% share. Coins staked before the epoch by verified wallets earn their share in USDC; the rest swaps into UNB, buys the coin for the caller, and stakes it automatically. Early fetches mostly buy coins; mature fetches mostly pay USDC yield. Callers never handle UNB.
-- **Ranking working routes over broken ones.** Clients pick routes in proportion to `S = √(Q · M)`, combining verified staked collateral whose holders' latest paid call passed (`Q`) with time-weighted market cap (`M`). When a site changes, failing calls pull users' stake out of `Q` and zero yield pushes holders to sell, while an updated route body launches a fresh coin that overtakes the broken one as callers fetch it.
+- **Ranking working routes over broken ones.** Clients pick routes in proportion to `S = √(Q · M)`, combining the staked collateral of wallets that checked the route (`Q`) with time-weighted market cap (`M`). When a site changes, users' nodes unstake on their failed calls, taking their stake out of `Q` at once, and zero yield pushes holders to sell, while an updated route body launches a fresh coin that overtakes the broken one as callers fetch it.
 - **Bounties and burns.** Anyone needing an unmapped site can post a UNB bounty as a limit order released by verified use. Separately, 5% of every fee plus a decaying 50% snipe tax in a coin's first 5 minutes buy UNB and burn it. UNB carries no vote and pays nothing for passive holding.
 
 ## Supply and allocation
@@ -46,7 +46,7 @@ The team intends to buy up to 7% at launch from disclosed wallets (insider holdi
 ## Value flow
 
 ```text
-caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (DNSSEC or HTTP witnesses)
+caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (claimed by DNSSEC proof)
                                  ├─  5% burn    ──▶ swap to UNB ──▶ burned
                                  └─ 65% route   ─┬─ verified prior stakers ──▶ paid pro rata in USDC
                                                  └─ remaining supply share ──▶ swap to UNB ──▶ buy & stake coin for caller
@@ -56,6 +56,7 @@ caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain
 
 - **Price risk:** UNB and every route coin can fall; nothing promises a floor or return.
 - **Capital trade-offs:** Dropping identity weights stops Sybil games, so locked capital can buy rank (failed calls stay free and pay $0), a heavily funded copy can out-earn backing an under-staked original, and dormant holders slow a broken route's decay. Insiders can sell ahead of a site break they spot early.
+- **Free copies and early sellers:** A failed fetch is free, so copying a route's body costs nothing. Early holders can sell into the coin buys that callers' fetches make; a caller can lose at most the route part of fees it already paid.
 - **Stage, audit and legal:** Evidence comes from bounded Quint models, not live traffic. Contracts await proof, audit and counsel review (`protocol/spec/11-launch.md`); the founder remains the main trust point until community listings overtake initial coverage.
 
 *Design summary only; not an offer of any token or a promise of any return. Normative rules: `protocol/spec/`.*

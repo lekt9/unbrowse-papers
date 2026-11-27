@@ -46,7 +46,7 @@ def _bond(P):
 
 def _record(P):
     m = seats_needed(P["seats.honest_seats"], P["seats.target_route_share"])
-    dep = P["refund.min_lines"] * P["fees.fee_usd"]
+    dep = P["refund51.min_lines"] * P["fees.fee_usd"]
     return m, m * (P["gas.write_usd"] + dep * P["identity.capital_apr"] * 30 / 365) + 3 * P["identity.domain_usd_year"] / 12
 
 
@@ -74,7 +74,7 @@ def _h_for_target(P):
           "Capital and net loss for an attacker to hold 3 of 5 seats on 50% of routes, as a function of total honest seat "
           "stake and attacker share (binomial and hypergeometric committee math); pos_seats vs fixed $50 bond vs Draft 51 "
           "record seats.",
-          POS_PARAMS + ["attack.attack_price_impact", "seats.target_cost_usd", "refund.min_lines", "fees.fee_usd",
+          POS_PARAMS + ["attack.attack_price_impact", "seats.target_cost_usd", "refund51.min_lines", "fees.fee_usd",
                         "gas.write_usd"],
           "attacker's net loss (read keys, exit) for 3 of 5 on 50% of routes at the default honest seat stake",
           ">= $10,000 (Lewis's target, as a loss not a purchase)",

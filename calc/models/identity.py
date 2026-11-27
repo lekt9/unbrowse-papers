@@ -14,7 +14,7 @@ def id_cost(P: Params, record: str = "none", self_paid: bool = True, sponsored: 
     deposit_carry = dep * P["identity.capital_apr"] * hold_days / 365
     rec = 0.0
     if record == "refund":
-        rec = 0.0 if self_paid else P["refund.min_lines"] * P["fees.fee_usd"]
+        rec = 0.0 if self_paid else P["refund51.min_lines"] * P["fees.fee_usd"]
     elif record == "personhood":
         rec = P["identity.personhood_usd"]
     return write + rec + deposit_carry

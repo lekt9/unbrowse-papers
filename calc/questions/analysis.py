@@ -109,7 +109,7 @@ def issuance_wash_by_role(P: Params) -> Result:
 
 @question("X4", "analysis", "Grant farming: G x P(vest) - entry cost",
           "Farmer profit per identity for a starter grant G, and the largest grant that is not farmed, by identity rule.",
-          ["grant.usd", "grant.p_vest_farmer", "pledge.deposit_usd", "identity.personhood_usd", "refund.min_lines",
+          ["grant.usd", "grant.p_vest_farmer", "pledge.deposit_usd", "identity.personhood_usd", "refund51.min_lines",
            "fees.fee_usd"],
           "farmer profit per identity at grant.usd, self-paid record", "< 0",
           margin=lambda P: -(P["grant.usd"] * P["grant.p_vest_farmer"] - id_cost(P, "refund", True)),

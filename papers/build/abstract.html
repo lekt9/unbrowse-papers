@@ -29,7 +29,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="what-unbrowse-does-and-why">What Unbrowse does, and why</h2>
 <p>Every website already exposes a structured API to its own pages: the HTTP requests fired when a user searches, filters or submits a form. Today, AI agents reach those interfaces the slow way, launching a browser, waiting for scripts, paying a model to read HTML, and discarding how they got the answer so the next agent repeats the work. With Unbrowse, an agent's local node watches a page once, captures that underlying request, strips personal credentials into local vault placeholders, and saves a reusable <strong>route</strong> that runs in milliseconds as plain HTTP. Because each recipe is named by the hash of its bytes, any peer that paid for it can re-serve it without altering a byte, and logins never leave the caller's machine. Smart contracts on Arc settle fees and hold stake; discovery, ranking and calls run peer to peer.</p>
 <h2 id="who-pays-and-in-what">Who pays, and in what</h2>
-<p>Agents pay in dollars (USDC), never in UNB. Each lister prices its own route down to $0.000001 with no protocol floor, so equivalent routes compete on price. A caller pays once to fetch a route version and reuses its cached copy for free while it works. Failed fetches cost nothing within a 25% failure allowance, removing the risk of trying an unfamiliar route. Every passed fee splits in the settlement contract:</p>
+<p>Agents pay in dollars (USDC), never in UNB. Each lister prices its own route down to $0.000001 with no protocol floor, so equivalent routes compete on price. A caller pays once to fetch a route version and reuses its cached copy for free while it works. A failed fetch costs nothing, however many fail, so trying an unfamiliar route carries no risk; the cost is that a payer that falsely marks fetches failed is not stopped on chain. Every passed fee splits in the settlement contract:</p>
 <table>
 <thead>
 <tr>
@@ -56,9 +56,9 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="why-unb-exists-and-what-it-does">Why UNB exists, and what it does</h2>
 <p>Keeping a shared API map accurate is a commons problem: sites change silently, and paid third-party raters rubber-stamp results instead of checking. Unbrowse turns paying callers into staked verifiers, priced in UNB:</p>
 <ul>
-<li><strong>Backing every route coin.</strong> Each distinct route body can launch one fixed-supply coin (1,000,000,000 units) on a curve against UNB, opened only by a purchase from its lister or a bounty. Earliest buyers pay least.</li>
+<li><strong>Backing every route coin.</strong> Each distinct route body can launch one fixed-supply coin (1,000,000,000 units) on a curve against UNB, opened only by a UNB purchase from its credited lister (1% of wallet UNB by default once credited, configurable down to zero; bounties never launch a coin). Earliest buyers pay least.</li>
 <li><strong>Turning fetches into ownership.</strong> Every coin in the fixed supply has an equal claim on the route's 65% share. Coins staked before the epoch by verified wallets earn their share in USDC; the rest swaps into UNB, buys the coin for the caller, and stakes it automatically. Early fetches mostly buy coins; mature fetches mostly pay USDC yield. Callers never handle UNB.</li>
-<li><strong>Ranking working routes over broken ones.</strong> Clients pick routes in proportion to <code>S = √(Q · M)</code>, combining verified staked collateral whose holders' latest paid call passed (<code>Q</code>) with time-weighted market cap (<code>M</code>). When a site changes, failing calls pull users' stake out of <code>Q</code> and zero yield pushes holders to sell, while an updated route body launches a fresh coin that overtakes the broken one as callers fetch it.</li>
+<li><strong>Ranking working routes over broken ones.</strong> Clients pick routes in proportion to <code>S = √(Q · M)</code>, combining the staked collateral of wallets that checked the route (<code>Q</code>) with time-weighted market cap (<code>M</code>). When a site changes, users' nodes unstake on their failed calls, taking their stake out of <code>Q</code> at once, and zero yield pushes holders to sell, while an updated route body launches a fresh coin that overtakes the broken one as callers fetch it.</li>
 <li><strong>Bounties and burns.</strong> Anyone needing an unmapped site can post a UNB bounty as a limit order released by verified use. Separately, 5% of every fee plus a decaying 50% snipe tax in a coin's first 5 minutes buy UNB and burn it. UNB carries no vote and pays nothing for passive holding.</li>
 </ul>
 <h2 id="supply-and-allocation">Supply and allocation</h2>
@@ -101,7 +101,7 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <p>The team intends to buy up to 7% at launch from disclosed wallets (insider holdings, never outside demand). UNB's pool charges a 4% swap fee (paid once per swap) to fund Unbrowse; route-coin trades pay 1% to the platform.</p>
 <h2 id="value-flow">Value flow</h2>
-<pre><code class="language-text">caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (DNSSEC or HTTP witnesses)
+<pre><code class="language-text">caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (claimed by DNSSEC proof)
                                  ├─  5% burn    ──▶ swap to UNB ──▶ burned
                                  └─ 65% route   ─┬─ verified prior stakers ──▶ paid pro rata in USDC
                                                  └─ remaining supply share ──▶ swap to UNB ──▶ buy &amp; stake coin for caller
@@ -110,6 +110,7 @@ a { color: var(--accent); text-decoration: none; }
 <ul>
 <li><strong>Price risk:</strong> UNB and every route coin can fall; nothing promises a floor or return.</li>
 <li><strong>Capital trade-offs:</strong> Dropping identity weights stops Sybil games, so locked capital can buy rank (failed calls stay free and pay $0), a heavily funded copy can out-earn backing an under-staked original, and dormant holders slow a broken route's decay. Insiders can sell ahead of a site break they spot early.</li>
+<li><strong>Free copies and early sellers:</strong> A failed fetch is free, so copying a route's body costs nothing. Early holders can sell into the coin buys that callers' fetches make; a caller can lose at most the route part of fees it already paid.</li>
 <li><strong>Stage, audit and legal:</strong> Evidence comes from bounded Quint models, not live traffic. Contracts await proof, audit and counsel review (<code>protocol/spec/11-launch.md</code>); the founder remains the main trust point until community listings overtake initial coverage.</li>
 </ul>
 <p><em>Design summary only; not an offer of any token or a promise of any return. Normative rules: <code>protocol/spec/</code>.</em></p></main></body></html>
