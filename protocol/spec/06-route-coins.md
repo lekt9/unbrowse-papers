@@ -14,7 +14,7 @@
 
 ### 6.2 Atomic first-buy launch and anti-snipe protection
 
-**coin.launch** *(contract)* Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (`coin.curve`), and executes an opening purchase funded either by a releasing bounty (`coin.bounty-launch`) or by the entry's credited contributor (R2.18).
+**coin.launch** *(contract)* Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (`coin.curve`), and executes an opening UNB purchase funded only by the entry's credited contributor (R2.18); a bounty never launches a coin (`decide.bounty-no-launch`).
 
 **decide.dev-buy-default-on** *(client)* A lister's node launches its entry's coin with a first buy by default, once the entry is first credited on chain (its first claim, R2.18), since only a credited contributor can launch (`coin.launch`). The buy is sized at {{route_coin.dev_buy_share}} of the wallet's UNB at that moment; a wallet holding no UNB then launches nothing. The owner can change the share or turn the buy off. A peer follows it because a lister that buys first sits at the bottom of its own curve and has stake behind its route from the first fetch; a client that skips it harms nobody but its owner.
 
@@ -32,7 +32,7 @@
 
 ### 6.4 Staking, counterparty verification and zero forfeiture
 
-**coin.stake** *(contract)* Unstaked coins earn zero fees. Holders lock coins in the entry's staking contract to earn USDC starting from the next epoch close, specifying their chosen unstaking cooldown (`rank.exit-delay`, {{route_coin.unstake_delay}} client default), during which unstaked coins earn nothing before returning. Outside automatic stakes created by passed fetches (`coin.fetch-buys`, `coin.fetch-stakes`), nodes buy, stake or sell coins only on explicit owner instruction.
+**coin.stake** *(contract)* Unstaked coins earn zero fees. Holders lock coins in the entry's staking contract to earn USDC starting from the next epoch close, specifying their chosen unstaking cooldown (`rank.exit-delay`, {{route_coin.unstake_delay}} client default), during which unstaked coins earn nothing before returning. Outside automatic stakes created by passed fetches (`coin.fetch-buys`, `coin.fetch-stakes`) and the lister's default opening buy (`decide.dev-buy-default-on`), nodes buy, stake or sell coins only on explicit owner instruction.
 
 **coin.check** *(contract)* Staked coins earn USDC yield only after their wallet has **checked** (verified) the entry via a counting line (R4.33): either paying at least the listed price for a passed fetch served by a distinct identity, or serving a claimed passed fetch paid by a distinct identity through its own live listing. Verification is recorded once per `(wallet, entry)` pair and never expires (`decide.coins-keep-91`). A claim gives the staking contract {{claims.note_gas:n}} gas per line to record its checks and the caller's latest call.
 
