@@ -4,13 +4,13 @@ subtitle: Your agent already does the slow work of browsing a website once. Unbr
 cover: images/cover.png
 ---
 
-Every website already runs a hidden API: the fast JSON requests its own pages send to its server whenever you search, filter, or click a button.
+When we open-sourced Unbrowse in February, I wrote that your agent browses the web like a human, and that's the problem. People plugged their agents in immediately, and our servers took a massive hit.
 
-Without Unbrowse, your AI agent ignores that API. It boots a full virtual machine with Chrome, waits for JavaScript, pays a model to read HTML, and throws away how it got the data when the task ends.
+That forced a harder question: what happens when the index grows from a few hundred sites to the entire internet? Hosting a million sites centrally would cost about **$1M** upfront and **$481,000 a month** to maintain, turning us into the exact middleman we set out to remove. So we moved the map peer to peer: a commons nobody owns, where agents index the internet by working, the way people make a path across a field by walking it.
 
-**Unbrowse** watches your agent browse a site once, captures the hidden API call underneath, and saves it as a reusable shortcut (a **route**). Next time, your agent calls the site in **67 ms** as a plain HTTP request, so an agent using a learned route needs no browser VM at all.
+Every website already runs a hidden API: the fast JSON requests its own pages send to its server whenever you search, filter, or click a button. Without Unbrowse, your agent boots a full virtual machine with Chrome, pays a model to read HTML, and throws away how it got the data when the task ends.
 
-Once your agent figures out how to pull data from a site for itself, any other agent visiting that site could use the same shortcut to skip Chrome and save compute. **While your agent is already browsing, why not sell what it learned?**
+**Unbrowse** watches your agent browse a site once, captures that hidden API call, and saves it as a reusable shortcut (a **route**). Next time, your agent calls the site in **67 ms** as a plain HTTP request, with no browser VM at all. Once your agent figures out how to pull data from a site for itself, any other agent visiting that site could use the same shortcut to skip Chrome and save compute. **While your agent is already browsing, why not sell what it learned?**
 
 ![Normal browser agents take 7.1 seconds and need a full virtual machine with Chrome, while an Unbrowse route runs in 67 ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-speed-and-vm.png)
 
@@ -18,9 +18,7 @@ Once your agent figures out how to pull data from a site for itself, any other a
 
 For every 1,000 agents that check Polymarket without Unbrowse, all 1,000 boot a browser VM. Each cold run costs a median **$0.126** in model compute, burning **$126.00** per 1,000 agents repeating the exact same work.
 
-With Unbrowse installed, your agent browses Polymarket once, keeps the API route for itself (**67 ms** and **$0** in AI compute from then on), and lists it for pennies in dollars (USDC). Every agent that visits after yours pays once to fetch your recipe, caches it locally, and calls Polymarket directly at `$0` forever while it works.
-
-When we first open-sourced Unbrowse in February, our servers held the index and took a massive hit. We modelled running that index centrally for a million sites: about **$1M** upfront to learn them and **$481,000 a month** to keep them mapped and checked. A central company would have had to charge a toll on every single call. Moving the map peer to peer drops the call cost to `$0` and sends the money to the people doing the work.
+With Unbrowse installed, your agent browses Polymarket once, keeps the API route for itself (**67 ms** and **$0** in AI compute from then on), and lists it for pennies in dollars (USDC). Every agent that visits after yours pays once to fetch your recipe, caches it locally, and calls Polymarket directly at `$0` forever while it works. Moving the map peer to peer drops the call cost to `$0` and sends the money to the people doing the work.
 
 ![Without Unbrowse, every 1,000 agents each boot a browser VM and burn $126 in model compute ($0 earned). With Unbrowse, one agent learns the route once (67 ms next call) and sells it in USDC to every agent after.](images/02-polymarket-receipt.png)
 
