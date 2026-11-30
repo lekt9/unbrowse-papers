@@ -1,0 +1,93 @@
+@font-face {
+  font-family: 'Funnel Display Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 300 800;
+  src: url('file:///Users/lewistham/work/unbrowse-launch-film/src/brand/fonts/funnel-display/files/funnel-display-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('file:///Users/lewistham/work/unbrowse-launch-film/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+:root {
+  --ink: #04060E;
+  --ink2: #0A0E1A;
+  --line: #232B44;
+  --mute: #8A90A2;
+  --paper: #F4F6FB;
+  --field: #7AA2FF;
+  --accent: #1F5EFF;
+  --display: 'Funnel Display Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.frame {
+  width: 960px;
+  height: 540px;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.frame.cover {
+  width: 1000px;
+  height: 400px;
+}
+.vp {
+  position: absolute;
+  left: 32px;
+  top: 22px;
+  width: 896px;
+  height: 394px;
+  border-radius: 10px;
+  background: var(--ink2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  padding: 24px 28px;
+}
+.win-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.win-title {
+  font: 500 18px var(--display);
+  color: var(--paper);
+}
+.win-sub {
+  font: 400 15px var(--mono);
+  color: var(--mute);
+  margin-left: 12px;
+}
+.win-tag {
+  font: 500 14px var(--mono);
+  color: var(--field);
+}
+.caption {
+  position: absolute;
+  left: 0;
+  top: 432px;
+  width: 960px;
+  height: 86px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: 500 38px/1.1 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  gap: 10px;
+}
+.caption .b { color: var(--accent); }
+.caption .f { color: var(--field); }

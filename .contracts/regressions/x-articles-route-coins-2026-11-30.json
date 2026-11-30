@@ -1,0 +1,19 @@
+{
+  "claim": "Both two-part route-coin X articles (2026-11-30) match the current 65/30/5 route-coin design with zero retired bond mechanics, zero em dashes, 450-900 words each, rendered PNG diagrams, and passing paste kits",
+  "test": [
+    "python3",
+    ".contracts/regressions/test_x_articles_route_coins.py"
+  ],
+  "inputs": [
+    "notes/x-article-2026-11-30-part-1/**",
+    "notes/x-article-2026-11-30-part-2/**"
+  ],
+  "verifier_inputs": [
+    ".contracts/regressions/test_x_articles_route_coins.py"
+  ],
+  "qualified": {
+    "at": "2026-11-30T12:47:38.956259+00:00",
+    "by": "pre-work",
+    "exit": 1
+  }
+}
