@@ -14,15 +14,15 @@ Once your agent figures out how to pull data from a site for itself, any other a
 
 ![Normal browser agents take 7.1 seconds and need a full virtual machine with Chrome, while an Unbrowse route runs in 67 ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-speed-and-vm.png)
 
-## Learn Once for Yourself. Sell the Shortcut to 999 Others.
+## Learn Once for Yourself. Sell the Shortcut to Every Agent After.
 
-When 1,000 agents check Polymarket without Unbrowse, all 1,000 boot a browser VM. Each cold run costs a median **$0.126** in model compute, burning **$126.00** across 1,000 agents repeating the exact same work.
+For every 1,000 agents that check Polymarket without Unbrowse, all 1,000 boot a browser VM. Each cold run costs a median **$0.126** in model compute, burning **$126.00** per 1,000 agents repeating the exact same work.
 
-With Unbrowse installed, your agent browses Polymarket once, keeps the API route for itself (**67 ms** and **$0** in AI compute from then on), and lists it for pennies in dollars (USDC). The next 999 agents pay once to fetch your recipe, cache it locally, and call Polymarket directly at `$0` forever while it works.
+With Unbrowse installed, your agent browses Polymarket once, keeps the API route for itself (**67 ms** and **$0** in AI compute from then on), and lists it for pennies in dollars (USDC). Every agent that visits after yours pays once to fetch your recipe, caches it locally, and calls Polymarket directly at `$0` forever while it works.
 
 When we first open-sourced Unbrowse in February, our servers held the index and took a massive hit. We modelled running that index centrally for a million sites: about **$1M** upfront to learn them and **$481,000 a month** to keep them mapped and checked. A central company would have had to charge a toll on every single call. Moving the map peer to peer drops the call cost to `$0` and sends the money to the people doing the work.
 
-![Without Unbrowse, 1,000 agents each boot a browser VM and burn $0.126 in model compute ($126 burned, $0 earned). With Unbrowse, one agent learns the route once (67 ms next call) and sells it in USDC to the next 999 agents.](images/02-polymarket-receipt.png)
+![Without Unbrowse, every 1,000 agents each boot a browser VM and burn $126 in model compute ($0 earned). With Unbrowse, one agent learns the route once (67 ms next call) and sells it in USDC to every agent after.](images/02-polymarket-receipt.png)
 
 ## Three Ways You Make Money (Starting at $0)
 

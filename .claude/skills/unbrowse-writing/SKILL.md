@@ -181,3 +181,8 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Rule:** a site tells one story. Every chapter is trouble, what was done, what it costs, and the next trouble, which is also how the whitepaper is built.
 - **Rule:** before rewriting public copy, audit every claim against adopted spec sections, `params.toml` and the shipped product. Checking a package exists is not checking what it installs: `npm install -g unbrowse` is the hosted client, and the node isn't public. Label it.
 - **Owner calls, 6 Nov 2026:** 1000× only as "up to 1000×" with its reasoning beside it (it is unmeasured); the npm line stays, labelled; the trade tax is named at 4% as the pool's own fee (§97).
+
+## 20. Don't make example counts sound like caps (30 Nov 2026)
+
+- **What was wrong:** Writing "Sell the Shortcut to 999 Others" and "When 1,000 agents check Polymarket... the next 999 agents" makes it sound like only 1,000 agents can use a route or that earning stops at 999. Lewis: "why so specific 1000 it implies only 1000".
+- **Rule:** Frame scale numbers as rates ("For every 1,000 agents... $126 burned per 1,000 agents") and keep headings, captions, and payoffs open-ended ("Sell the Shortcut to Every Agent After", "Every agent that visits after yours"). Never write "the next 999" as a ceiling.
