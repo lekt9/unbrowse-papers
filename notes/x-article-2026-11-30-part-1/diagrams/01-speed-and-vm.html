@@ -5,31 +5,32 @@
       <div><span class="win-title">Same task, two ways</span><span class="win-sub">median cached route vs browser agent</span></div>
       <span class="win-tag">106x faster</span>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;height:286px">
-      <div style="background:#070B16;border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:218px;margin-bottom:14px">
+      <div style="background:#070B16;border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between">
         <div>
-          <div style="font:400 14px var(--mono);color:var(--mute);margin-bottom:8px">WITHOUT UNBROWSE</div>
-          <div style="font:500 54px/1 var(--display);color:var(--paper);margin-bottom:10px">7.1 s</div>
-          <div style="font:400 15px var(--mono);color:var(--mute)">Chrome VM · wait for JS · scrape HTML</div>
+          <div style="font:400 13px var(--mono);color:var(--mute);margin-bottom:6px">BROWSER AGENT</div>
+          <div style="font:500 46px/1 var(--display);color:var(--paper);margin-bottom:6px">7.1 s</div>
+          <div style="font:400 14px var(--mono);color:var(--mute)">Full Chrome VM (500 MB+ RAM)</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--mute)">Browser VM</span><span style="color:var(--paper)">Required (500 MB+ RAM)</span></div>
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--mute)">Cold model cost</span><span style="color:var(--paper)">$0.126 / task</span></div>
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--mute)">After task ends</span><span style="color:var(--mute)">Thrown away</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px">
+          <div style="display:flex;justify-content:space-between;font:400 14px var(--mono)"><span style="color:var(--mute)">Cold model cost</span><span style="color:var(--paper)">$0.126 median</span></div>
+          <div style="display:flex;justify-content:space-between;font:400 14px var(--mono)"><span style="color:var(--mute)">After task ends</span><span style="color:var(--mute)">Thrown away</span></div>
         </div>
       </div>
-      <div style="background:#0B1329;border:2px solid var(--accent);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="background:#0B1329;border:2px solid var(--accent);border-radius:10px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between">
         <div>
-          <div style="font:500 14px var(--mono);color:var(--field);margin-bottom:8px">WITH UNBROWSE</div>
-          <div style="font:500 54px/1 var(--display);color:var(--accent);margin-bottom:10px">67 ms</div>
-          <div style="font:400 15px var(--mono);color:var(--paper)">Direct HTTP call to site's JSON API</div>
+          <div style="font:500 13px var(--mono);color:var(--field);margin-bottom:6px">UNBROWSE ROUTE</div>
+          <div style="font:500 46px/1 var(--display);color:var(--accent);margin-bottom:6px">67 ms</div>
+          <div style="font:400 14px var(--mono);color:var(--paper)">Plain HTTP · No browser VM</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--field)">Browser VM</span><span style="color:var(--paper)">None needed</span></div>
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--field)">Next call cost</span><span style="color:var(--paper)">$0 AI compute</span></div>
-          <div style="display:flex;justify-content:space-between;font:400 15px var(--mono)"><span style="color:var(--field)">Other agents</span><span style="color:var(--field)">Buy shortcut in USDC</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px">
+          <div style="display:flex;justify-content:space-between;font:400 14px var(--mono)"><span style="color:var(--field)">Reuse cost</span><span style="color:var(--paper)">$0 AI compute</span></div>
+          <div style="display:flex;justify-content:space-between;font:400 14px var(--mono)"><span style="color:var(--field)">Other agents</span><span style="color:var(--field)">Buy shortcut in USDC</span></div>
         </div>
       </div>
+    </div>
+    <div style="background:#070B16;border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;justify-content:center;align-items:center">
+      <span style="font:400 13.5px var(--mono);color:var(--paper)">Polymarket (per 1,000 agents): <span style="color:var(--mute)">$126 burned in Chrome</span> vs <span style="color:var(--field)">1 route earning USDC after</span></span>
     </div>
   </div>
   <div class="caption"><span>7.1 s in a browser VM.</span><span class="b">67 ms on a route.</span></div>

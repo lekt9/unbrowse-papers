@@ -5,37 +5,41 @@
       <div><span class="win-title">Why we dropped ratings, timers, and courts</span><span class="win-sub">design evolution</span></div>
       <span class="win-tag">one loop</span>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;height:286px">
-      <div style="background:#070B16;border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between">
-        <div style="font:500 14px var(--mono);color:var(--mute)">WHAT BROKE IN EARLIER DRAFTS</div>
-        <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;height:282px">
+      <div style="background:#070B16;border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+        <div style="font:500 14px var(--mono);color:var(--mute)">WHAT BROKE</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
           <div style="border-left:2px solid var(--line);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">Paid raters &amp; star ratings</div>
-            <div style="font:400 14px var(--mono);color:var(--mute)">Rubber-stamped "pass" to farm fees</div>
-          </div>
-          <div style="border-left:2px solid var(--line);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">Pass-rate switches</div>
+            <div style="font:500 16px var(--display);color:var(--paper)">Star ratings &amp; pass-rate switches</div>
             <div style="font:400 14px var(--mono);color:var(--mute)">Cheap fake wallets gamed scores</div>
           </div>
           <div style="border-left:2px solid var(--line);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">Dispute courts &amp; deposits</div>
+            <div style="font:500 16px var(--display);color:var(--paper)">Paid raters</div>
+            <div style="font:400 14px var(--mono);color:var(--mute)">Rubber-stamped "pass" to farm fees</div>
+          </div>
+          <div style="border-left:2px solid var(--line);padding-left:12px">
+            <div style="font:500 16px var(--display);color:var(--paper)">Dispute courts &amp; bonds</div>
             <div style="font:400 14px var(--mono);color:var(--mute)">Needed human jurors to judge breaks</div>
           </div>
         </div>
       </div>
-      <div style="background:#0B1329;border:2px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between">
-        <div style="font:500 14px var(--mono);color:var(--field)">HOW ROUTE COINS WORK</div>
-        <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="background:#0B1329;border:2px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+        <div style="font:500 14px var(--mono);color:var(--field)">WHAT REPLACED THEM</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
           <div style="border-left:2px solid var(--accent);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">1. Caller pays USDC once</div>
+            <div style="font:500 16px var(--display);color:var(--paper)">1. Pay USDC once</div>
             <div style="font:400 14px var(--mono);color:var(--field)">Failed fetches always cost $0</div>
           </div>
           <div style="border-left:2px solid var(--accent);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">2. Fetch auto-stakes the route's coin</div>
-            <div style="font:400 14px var(--mono);color:var(--field)">Every paying user becomes an owner</div>
+            <div style="font:500 16px var(--display);color:var(--paper)">2. Check in code</div>
+            <div style="font:400 14px var(--mono);color:var(--field)">Status, host, and schema verified locally</div>
           </div>
           <div style="border-left:2px solid var(--accent);padding-left:12px">
-            <div style="font:500 16px var(--display);color:var(--paper)">3. Site breaks -> users unstake</div>
+            <div style="font:500 16px var(--display);color:var(--paper)">3. Auto-stake route coin</div>
+            <div style="font:400 14px var(--mono);color:var(--field)">Paying callers become staked owners</div>
+          </div>
+          <div style="border-left:2px solid var(--accent);padding-left:12px">
+            <div style="font:500 16px var(--display);color:var(--paper)">4. Unstake on fail</div>
             <div style="font:400 14px var(--mono);color:var(--field)">Rank drops; working fix overtakes it</div>
           </div>
         </div>

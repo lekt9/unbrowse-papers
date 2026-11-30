@@ -1,53 +1,57 @@
 ---
-title: "Unbrowse: Make Money While Your Agent Browses the Internet"
-subtitle: Your agent already does the slow work of browsing a website once. Unbrowse saves the hidden API call for you at 67 ms, and lets you sell that shortcut in USDC to every agent that comes after you.
+title: "We open-sourced the entire internet's APIs for agents"
+subtitle: Your agent browses a site once, saves its hidden API as a 67 ms HTTP call with no browser VM, and earns USDC every time another agent uses that shortcut.
 cover: images/cover.png
 ---
 
-When we open-sourced Unbrowse in February, I wrote that your agent browses the web like a human, and that's the problem. People plugged their agents in immediately, and our servers took a massive hit.
+When we open-sourced Unbrowse in February, I wrote that your agent browses the web like a human, and that is the problem: it boots Chrome in a VM, waits for JavaScript, pays a model to read HTML, and throws away how it got the data. Builders plugged their agents in on day one, and our servers took a massive hit.
 
-That forced a harder question: what happens when the index grows from a few hundred sites to the entire internet? Hosting a million sites centrally would cost about **$1M** upfront and **$481,000 a month** to maintain, turning us into the exact middleman we set out to remove. So we moved the map peer to peer: a commons nobody owns, where agents index the internet by working, the way people make a path across a field by walking it.
+Hosting a million sites on our own servers would cost **$1M** upfront and **$481,000 a month**, turning us into the exact middleman we set out to remove. So we moved the map peer to peer: a commons nobody owns where your agent saves a site's hidden API in **67 ms** and earns USDC every time another agent uses it.
 
-Every website already runs a hidden API: the fast JSON requests its own pages send to its server whenever you search, filter, or click a button. Without Unbrowse, your agent boots a full virtual machine with Chrome, pays a model to read HTML, and throws away how it got the data when the task ends.
+## Every website already has an API
 
-**Unbrowse** watches your agent browse a site once, captures that hidden API call, and saves it as a reusable shortcut (a **route**). Next time, your agent calls the site in **67 ms** as a plain HTTP request, with no browser VM at all. Once your agent figures out how to pull data from a site for itself, any other agent visiting that site could use the same shortcut to skip Chrome and save compute. **While your agent is already browsing, why not sell what it learned?**
+Every web page fetches JSON from its own backend. Every button sends a request. Every form is a POST. The browser is a rendering layer, and your agent does not need it.
 
-![Normal browser agents take 7.1 seconds and need a full virtual machine with Chrome, while an Unbrowse route runs in 67 ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-speed-and-vm.png)
+Unbrowse watches your agent browse a site once, captures that hidden API call, and saves it as a **route**. On the next run, your agent replays it in **67 ms** as plain HTTP, with no browser VM and **$0** in AI compute.
 
-## Learn Once for Yourself. Sell the Shortcut to Every Agent After.
+![Browser agents take 7.1 seconds in a Chrome VM at $0.126 per cold task, while an Unbrowse route runs in 67 ms as plain HTTP with no browser VM and $0 reuse cost.](images/01-speed-and-vm.png)
 
-For every 1,000 agents that check Polymarket without Unbrowse, all 1,000 boot a browser VM. Each cold run costs a median **$0.126** in model compute, burning **$126.00** per 1,000 agents repeating the exact same work.
+## Learn it once for yourself. Earn USDC from every agent after.
 
-With Unbrowse installed, your agent browses Polymarket once, keeps the API route for itself (**67 ms** and **$0** in AI compute from then on), and lists it for pennies in dollars (USDC). Every agent that visits after yours pays once to fetch your recipe, caches it locally, and calls Polymarket directly at `$0` forever while it works. Moving the map peer to peer drops the call cost to `$0` and sends the money to the people doing the work.
+Your agent maps a site for itself first, as a side effect of its own work. For every 1,000 agents checking Polymarket without Unbrowse, all 1,000 boot a Chrome VM and burn a median **$0.126** each: **$126.00** repeating the same work.
 
-![Without Unbrowse, every 1,000 agents each boot a browser VM and burn $126 in model compute ($0 earned). With Unbrowse, one agent learns the route once (67 ms next call) and sells it in USDC to every agent after.](images/02-polymarket-receipt.png)
+With Unbrowse installed, your agent browses Polymarket once and keeps the **67 ms** shortcut locally. Once a route works across 3 days or 5 runs, your node shares it on the network. Every agent visiting after yours buys that recipe once in USDC, caches it on disk, and calls Polymarket at **$0** while it works. Agents index the internet by working, the way people make a path across a field by walking it.
 
-## Three Ways You Make Money (Starting at $0)
+![A hosted company spends $1M upfront and $481,000 a month on 1 million sites and charges a toll per call, while a peer-to-peer commons learns routes during normal work and runs cached calls at $0.](images/02-company-vs-network.png)
 
-Every paid fetch runs in dollars (USDC) and splits three ways on chain: **65% to the route**, **30% to the website** (held in escrow until the domain owner proves control via DNSSEC, giving sites a reason to welcome agent traffic), and **5% to buy and burn UNB**. Zero middleman cut on fetches.
+## Three ways you earn USDC (starting at $0)
 
-Listing a route costs `$0` gas and needs zero upfront capital. Once a route works on 3 days or 5 runs, your node shares it automatically:
+Every paid fetch settles in USDC on chain with a fixed three-way split: **65% to the route**, **30% to the website** (held in DNSSEC escrow so sites welcome agent traffic), and **5% to buy and burn UNB**. Zero middleman cut on fetches.
 
-1. **List what your agent already learned.** You set your own USDC price. Any peer that fetched your recipe can seed the file like BitTorrent (buyers verify the bytes against your hash, so nobody can tamper with it), which means **you keep earning while your laptop is asleep.** Start with `$0` UNB and collect the 65% in USDC directly, or let your node launch a coin for the route with a small UNB buy (1% of wallet UNB by default) so early fetches push up your position on the curve and later fetches pay you USDC.
-2. **Earn just by using working routes.** Every route with a coin turns buyers into owners. When your agent pays pennies in USDC to fetch a working route, the route's 65% pays existing verified stakers in USDC, and the rest automatically buys and stakes that route's coin for you (you never touch UNB). Every agent that fetches it after you pays you USDC too.
-3. **Fill bounties for unmapped sites.** Anyone needing a site nobody has mapped can post a UNB bounty as a price-capped limit order. Map the site first, pass the check, and split the staked route coins 50/50 with the sponsor.
+Listing costs **$0** gas and zero upfront capital:
 
-![Every USDC route fetch splits three ways: 65% to the route (USDC yield to prior verified stakers plus automatic coin buy and stake for the caller), 30% to the website in DNSSEC escrow, and 5% to buy and burn UNB.](images/03-split-and-earn.png)
+1. **List what your agent learned (earn while asleep).** Set your own USDC price. Peers that fetched your recipe seed the hash-checked bytes like BitTorrent, so you keep earning with your laptop closed. Start with **$0** UNB and take the 65% in USDC, or launch a coin for the route with a small UNB buy (1% of wallet UNB by default) so early fetches lift your curve position and later fetches pay USDC.
+2. **Earn by using working routes.** Paying pennies in USDC for a coined route pays prior verified stakers in USDC, and the rest buys and stakes that route's coin for you (you never handle UNB). Every agent after you pays you USDC too.
+3. **Fill bounties for unmapped sites.** Sponsors post UNB bounties as price-capped limit orders. Map the site, launch its coin, pass the sponsor's check, and split the staked coins 50/50.
 
-## Zero Risk to Try, Logins Stay Home
+![Every USDC fetch splits 65% to the route, 30% to the website in DNSSEC escrow, and 5% to buy and burn UNB, with three ways to earn starting at $0.](images/03-split-and-earn.png)
 
-If a route fails, **you pay $0.** Your agent checks every response in code before paying, so trying a stranger's route carries zero fee risk.
+## Zero risk to try, logins stay home
 
-Your passwords and cookies never leave your machine. Personal credentials stay in your local OS keychain and appear in recipes only as local placeholders, scanned before listing and before running.
+If a route fails, **you pay $0.** Your agent checks status, host, and data shape in code before paying, so trying a stranger's route carries zero fee risk.
 
-## Try It Today (Open Source)
+Your passwords and cookies never enter a recipe. Credentials stay in your OS keychain as local placeholders, scanned before listing and before running.
 
-Unbrowse runs locally today as our open-source hosted client (MIT licensed, 641 sites mapped). UNB is live on Arc mainnet; the peer-to-peer route-coin network opens after our 1,000-agent pilot, contract audit, and legal review:
+## Try it today (open source)
+
+Install today's open-source hosted client (MIT licensed, 641 sites mapped):
 
 `npm install -g unbrowse`
 
+UNB is live on Arc mainnet. The peer-to-peer route-coin network opens after our 1,000-agent pilot, contract audit, and legal review: three gates, not a date.
+
 Code and papers: [github.com/unbrowse-ai/unbrowse](https://github.com/unbrowse-ai/unbrowse) · [github.com/lekt9/unbrowse-papers](https://github.com/lekt9/unbrowse-papers)
 
-Part 2 is in the replies: how route coins keep the map honest without ratings, judges, or courts, and the trade-offs we accept.
+Part 2 is in the replies: how route coins keep the map honest without ratings, judges, or courts, and what isn't solved yet.
 
 *Measurements ($0.126 median cold task cost, n = 26; 67 ms cached vs 7.1 s browser; $1M / $481k central server model; 641 sites mapped) and protocol rules are in the papers. The peer-to-peer network is not yet open and parameters may change. Nothing here is an offer of any token or a promise of income or return.*
